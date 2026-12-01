@@ -1,0 +1,7 @@
+kind,n,flagged_%,focus_median,bright_median
+orig,225,5.3,13.4,71.5
+blur1,225,54.7,3.7,71.5
+blur2,225,83.6,2.2,71.5
+blur3,225,88.9,1.9,71.5
+dark,225,100.0,3.8,33.2
+bright,225,98.2,3.3,88.6

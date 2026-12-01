@@ -1,0 +1,10 @@
+opencv-python
+scikit-image
+PyWavelets
+matplotlib
+pandas
+openpyxl
+scikit-learn
+python-docx
+pymupdf
+tqdm

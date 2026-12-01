@@ -1,0 +1,4 @@
+split,images,WBC,RBC,Platelets
+train,255,264,2911,252
+val,55,54,635,51
+test,54,54,607,58

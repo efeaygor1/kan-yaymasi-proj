@@ -1,0 +1,41 @@
+# Periferik Kan Yayması Görüntülerinden Otomatik Hücre Sayımı ve Morfoloji Analizi
+
+YZM209 – Sayısal Görüntü İşleme dersi final projesi (2026–2027 Güz).
+
+Bir kan yayması mikroskop görüntüsünden hücreleri (eritrosit, lökosit, trombosit) sayan, lökositleri alt tiplerine ayıran ve
+eritrosit morfolojisini ölçen modüler bir sistem. Sistem tanı koymaz; uzmana ön değerlendirme sunar.
+
+## Durum
+- **H1 – Veri hazırlama + ön işleme hattı:** tamamlandı (keşifsel analiz, ön işleme karşılaştırma deneyi, kalite kontrolü, BCCD → YOLO).
+- H2–H5: devam ediyor.
+
+## Kurulum
+```
+conda create -n kanyayma python=3.11 -y
+conda activate kanyayma
+pip install -r requirements.txt
+```
+Veri setleri lisansları gereği depoda yok; aşağıdaki kaynaklardan indirilip `~/KanYaymasi_veri/raw/` altına konur
+(başka bir yer için `KAN_DATA_ROOT` ortam değişkeni). `processed/` klasörü betiklerle oluşturulur.
+
+## Klasörler
+- `src/` — `config.py` (yollar, seed = 42), `datasets.py` (her set için ortak okuma), `preprocessing.py` (Reinhard, histogram eşleme, CLAHE-L, medyan), `quality.py` (odak + parlaklık kontrolü)
+- `scripts/` — sırayla çalıştırılır:
+  1. `01_eda.py` — keşifsel analiz (sayılar, çözünürlükler, sınıf dağılımı, renk farkları)
+  2. `02_preprocessing_experiment.py` — ön işleme karşılaştırma deneyi
+  3. `03_quality_threshold.py` — kalite eşiklerinin deneyle belirlenmesi
+  4. `04_bccd_to_yolo.py` — BCCD (VOC XML) → YOLO, train/val/test bölme
+  5. `05_check_yolo_labels.py` — etiket kontrol görseli
+  6. `06_make_report.py <sablon.docx>` — haftalık rapor şablonunu doldurur
+  7. `07_report_figures.py` — rapordaki açıklamalı şekiller
+- `outputs/tables`, `outputs/figures` — tüm deney sonuçları
+
+## Veri setleri ve lisanslar
+| Set | Kaynak | Lisans |
+|---|---|---|
+| BCCD | github.com/Shenggan/BCCD_Dataset | MIT |
+| TXL-PBC | github.com/lugan113/TXL-PBC_Dataset | MIT |
+| Chula-RBC-12 | github.com/Chula-PIC-Lab/Chula-RBC-12-Dataset | MIT (repo LICENSE) |
+| PBC (Acevedo) | data.mendeley.com/datasets/snkd93bnjr/1 | CC BY 4.0 |
+| Raabin-WBC (çift etiketli kesitler) | raabindata.com | sitede belirtilmemiş |
+| İTÜ | doi.org/10.1038/s41597-026-06761-y | makale CC BY-NC-ND 4.0; veri adresi bulunamadı |

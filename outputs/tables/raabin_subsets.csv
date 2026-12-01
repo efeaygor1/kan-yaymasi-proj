@@ -1,0 +1,6 @@
+,TestA,TestB,Train
+basophil,89.0,,212.0
+eosinophil,322.0,,744.0
+lymphocyte,1034.0,148.0,2427.0
+monocyte,234.0,,561.0
+neutrophil,2660.0,1971.0,6231.0

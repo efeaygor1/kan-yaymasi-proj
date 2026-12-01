@@ -1,0 +1,6 @@
+dataset,images,distinct_sizes,most_common_sizes,formats
+BCCD,364,1,640x480 (364),.jpg
+TXL-PBC,1260,5,"575x575 (500), 360x363 (486), 640x480 (160)",.png
+Chula-RBC-12,738,1,640x480 (738),.jpg
+Raabin-WBC,16633,506,"575x575 (14514), 487x487 (47), 485x486 (41)",.jpg
+PBC (Acevedo),17092,7,"360x363 (16639), 366x369 (250), 360x360 (198)",.jpg

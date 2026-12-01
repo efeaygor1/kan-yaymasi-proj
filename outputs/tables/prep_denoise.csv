@@ -1,0 +1,7 @@
+dataset,filter,noise_reduction_%,edge_kept_%
+BCCD,Gauss 3x3,29.1,43.8
+BCCD,Medyan 3x3,8.9,60.9
+Chula-RBC-12,Gauss 3x3,52.7,23.7
+Chula-RBC-12,Medyan 3x3,40.8,48.4
+TXL-PBC,Gauss 3x3,8.5,55.6
+TXL-PBC,Medyan 3x3,-16.1,71.6

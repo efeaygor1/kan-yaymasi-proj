@@ -1,0 +1,4 @@
+dataset,contrast_before,contrast_after,eta_before,eta_after
+BCCD,20.372,38.146,0.726,0.807
+Chula-RBC-12,18.623,36.058,0.865,0.868
+TXL-PBC,38.856,53.022,0.722,0.804

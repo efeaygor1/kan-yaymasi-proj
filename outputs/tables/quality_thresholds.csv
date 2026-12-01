@@ -1,0 +1,4 @@
+score,threshold,youden_J
+focus (Laplacian var.),4.0,0.871
+brightness low (L),47.2,1.0
+brightness high (L),81.0,0.951

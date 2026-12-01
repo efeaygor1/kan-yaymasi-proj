@@ -1,0 +1,12 @@
+reference,dataset,method,dE,Bhat
+BCCD,BCCD (2. orneklem),yok,0.184,0.0
+BCCD,TXL-PBC,yok,9.234,0.151
+BCCD,TXL-PBC,Reinhard,0.259,0.041
+BCCD,TXL-PBC,Histogram esleme,1.309,0.042
+BCCD,Chula-RBC-12,yok,11.618,0.095
+BCCD,Chula-RBC-12,Reinhard,0.258,0.085
+BCCD,Chula-RBC-12,Histogram esleme,0.434,0.075
+Raabin-WBC,Raabin-WBC (2. orneklem),yok,1.635,0.006
+Raabin-WBC,PBC (Acevedo),yok,20.676,0.255
+Raabin-WBC,PBC (Acevedo),Reinhard,0.562,0.122
+Raabin-WBC,PBC (Acevedo),Histogram esleme,0.755,0.057
