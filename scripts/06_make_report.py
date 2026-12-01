@@ -20,10 +20,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.config import FIGURES, PROJECT_ROOT, TABLES  # noqa: E402
 
 TEMPLATE = Path(sys.argv[1])
-OUT = PROJECT_ROOT / "reports" / "Ara_Rapor_1_H1_v2.docx"
 # personal info lives in a local, git-ignored file (keeps the student number out of the public repo):
 # {"name": "...", "student_no": "...", "repo_url": "https://github.com/..."}
 INFO = json.loads((PROJECT_ROOT / "report_info.json").read_text(encoding="utf-8"))
+# submission file name: <student no>_<name without spaces/Turkish letters>_AraRapor1.docx
+_ascii_name = INFO["name"].translate(str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")).replace(" ", "")
+OUT = PROJECT_ROOT / "reports" / f"{INFO['student_no']}_{_ascii_name}_AraRapor1.docx"
 NAME = INFO["name"]
 NAVY = RGBColor(0x1E, 0x3A, 0x8A)
 
@@ -156,6 +158,20 @@ def pct_change(x):
     return f"%{tr(x)}" if x >= 0 else f"artış %{tr(-x)}"
 
 
+def hyperlink(placeholder_run, url, cell, size=9):
+    """Replace an empty run with a clickable, blue underlined link to url."""
+    rid = cell.part.relate_to(url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink",
+                              is_external=True)
+    h = OxmlElement("w:hyperlink"); h.set(qn("r:id"), rid)
+    r = OxmlElement("w:r"); rpr = OxmlElement("w:rPr")
+    for tag, val in (("w:color", "1D4ED8"), ("w:u", "single"), ("w:sz", str(size * 2))):
+        e = OxmlElement(tag); e.set(qn("w:val"), val); rpr.append(e)
+    t = OxmlElement("w:t"); t.text = url
+    r.append(rpr); r.append(t); h.append(r)
+    placeholder_run.addprevious(h)
+    placeholder_run.getparent().remove(placeholder_run)
+
+
 def explain(cell, how=None, result=None, size=9):
     """'Nasıl okunur?' + 'Sonuç' lines under every table / figure."""
     for label, text in (("Nasıl okunur? ", how), ("Sonuç: ", result)):
@@ -239,11 +255,12 @@ write(T[2].rows[0].cells[0], [summary])
 # Kanıtlar / Ekler
 ev = T[3].rows[0].cells[0]
 commit = git_commit()
-write(ev, [[("Kod deposu: ", True), (INFO["repo_url"], False),
+write(ev, [[("Kod deposu: ", True), ("", False),
             (f" (commit {commit})" if commit else "", False)],
            [("İçerik: ", True), ("src/ (config, datasets, preprocessing, quality) ve scripts/01–07; tablolar outputs/tables, "
              "şekiller outputs/figures altında. Rapordaki sayılar bu dosyalardan otomatik okunur; tüm rastgele seçimlerde "
              "seed = 42. Veri setleri lisansları gereği depoya konmadı; kaynakları README'de.", False)]], size=9)
+hyperlink(ev.paragraphs[0]._p[2], INFO["repo_url"], ev)  # 2nd run (index 0 = pPr) -> clickable link
 
 small_table(ev, ["Terim", "Ne yapar / ne ölçer (basitçe)", "Ders konusu"], [
     ["Lab renk uzayı", "Rengi üç kanala ayırır: L* = parlaklık, a* = yeşil↔kırmızı, b* = mavi↔sarı. Boyanın rengini parlaklıktan ayrı inceleyebilmeyi sağlar.", "Renk uzayları ve dönüşümleri"],
