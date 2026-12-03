@@ -1,6 +1,7 @@
 ﻿"""Fill the course's weekly report template (Sablon-2) with the H1 results.
 
-All numbers are read from outputs/tables/*.csv (produced by scripts 01-05),
+All numbers are read from outputs/tables/*.csv (produced by scripts 01-05) and from
+outputs/colab_gpu_test/ (produced on Colab by notebooks/00_colab_gpu_test.ipynb),
 so nothing in the report is typed by hand.
 Usage: python scripts/06_make_report.py <template.docx>
 """
@@ -61,6 +62,18 @@ qev = pd.read_csv(TABLES / "quality_eval.csv", index_col=0)
 qfa = pd.read_csv(TABLES / "quality_false_alarm_by_dataset.csv", index_col=0)["false_alarm_%"]
 split = pd.read_csv(TABLES / "bccd_yolo_split.csv").set_index("split")
 issues = pd.read_csv(TABLES / "bccd_label_issues.csv", index_col=0).iloc[:, 0]
+
+# Colab GPU test (notebooks/00_colab_gpu_test.ipynb): unzip colab_gpu_test.zip into outputs/colab_gpu_test/
+COLAB_DIR = PROJECT_ROOT / "outputs" / "colab_gpu_test"
+if not (COLAB_DIR / "colab_gpu_test.json").exists():
+    sys.exit(f"missing {COLAB_DIR / 'colab_gpu_test.json'}: run the Colab notebook and unzip its output there")
+colab = json.loads((COLAB_DIR / "colab_gpu_test.json").read_text(encoding="utf-8"))
+colab_date = ".".join(reversed(colab["date"].split("-")))  # 2026-12-03 -> 03.12.2026
+# what the prediction image shows: written after looking at the picture (None = no "Sonuç" line)
+COLAB_PRED_NOTE = ("Lökositler yüksek güvenle (çoğu 0,8–0,9) bulunuyor. Eritrositlerde kutular sık ve iç içe, güvenler düşük "
+                   "(0,3–0,6): üst üste binen hücreleri ayırmak en zor kısım. Sağ alttaki görüntüde BCCD etiketi büyük bir lökositi "
+                   "'trombosit' olarak işaretlemiş, model ise doğru biçimde 'WBC' dedi (etiket görseli: outputs/colab_gpu_test/"
+                   "val_batch0_labels.jpg). Bu, Hafta 3'te TXL-PBC'nin temizlenmiş etiketleriyle karşılaştırma yapma gerekçesini destekliyor.")
 
 n_total = int(ov["images"].sum())
 f_thr = qthr.loc["focus (Laplacian var.)", "threshold"]
@@ -211,7 +224,7 @@ for p in list(d.paragraphs):
 info = ["YZM209 – Sayısal Görüntü İşleme",
         "Periferik Kan Yayması Görüntülerinden Hibrit Görüntü İşleme ile Otomatik Hücre Sayımı ve Morfoloji Analizi",
         "1. Hafta (H1 kapsamı: planda Hafta 1–2'ye ayrılan işler)",
-        "24.11.2026 – 01.12.2026",
+        f"24.11.2026 – 01.12.2026 (güncellenmiş sürüm, {colab_date}: ertelenen Colab GPU denemesi eklendi)",
         f"{INFO['student_no']} – {NAME} (bireysel proje)"]
 for row, text in zip(T[0].rows, info):
     write(row.cells[1], [text])
@@ -224,7 +237,8 @@ work = [
     ("Ön işleme modülü (Reinhard, histogram eşleme, CLAHE-L, medyan) ve karşılaştırmalı deney", "H1", "Tamamlandı"),
     ("Kalite kontrolü: odak (Laplacian varyansı) ve parlaklık eşiklerinin deneyle belirlenmesi", "H1 / H5", "Tamamlandı"),
     ("BCCD (VOC XML) → YOLO dönüşümü, TXL-PBC ile ortak sınıf sırası, sabit seed ile train/val/test bölme", "H1 / H2", "Tamamlandı"),
-    ("Colab'da GPU denemesi", "H2", "Ertelendi"),
+    (f"Colab'da GPU denemesi ({colab_date}): GPU kontrolü, aynı veri bölmesinin Colab'da yeniden üretilmesi, "
+     f"YOLO11n ile {colab['epochs']} epokluk deneme eğitimi (yalnızca ortam testi)", "H2", "Tamamlandı"),
 ]
 add_rows(T[1], len(work) - 4)
 for i, (job, goal, status) in enumerate(work, 1):
@@ -248,7 +262,11 @@ summary = (
     f"filtre ölçüldü. Bulanık, çok karanlık ya da soluk görüntüde uyarı veren bir kalite kontrolü yazıldı; eşikler tahmin "
     f"edilmedi, deneyle seçildi. Son olarak BCCD etiketleri tespit modelinin (YOLO) okuduğu biçime çevrildi ve "
     f"eğitim/doğrulama/test olarak bölündü. Kullanılan yöntemler dersin renk uzayları, histogram işleme, uzamsal filtreleme "
-    f"ve eşikleme konularına dayanıyor (Tablo 1)."
+    f"ve eşikleme konularına dayanıyor (Tablo 1). Hafta içinde yapılamayan Colab GPU denemesi {colab_date} tarihinde "
+    f"tamamlandı: {colab['gpu']} GPU'da bir eğitim turu (epok) {tr(colab['gpu_s_per_epoch'])} sn, CPU'da "
+    f"{tr(colab['cpu_s_per_epoch'])} sn sürdü (yaklaşık {colab['speedup']:.0f} kat hızlı)"
+    + ("; aynı kodla Colab'da yereldeki veri bölmesinin aynısı elde edildi (Tablo 4)." if colab["split_same_as_local"]
+       else "; ancak Colab'daki veri bölmesi yereldekiyle aynı çıkmadı (Tablo 4, Bölüm 4).")
 )
 write(T[2].rows[0].cells[0], [summary])
 
@@ -257,8 +275,8 @@ ev = T[3].rows[0].cells[0]
 commit = git_commit()
 write(ev, [[("Kod deposu: ", True), ("", False),
             (f" (commit {commit})" if commit else "", False)],
-           [("İçerik: ", True), ("src/ (config, datasets, preprocessing, quality) ve scripts/01–07; tablolar outputs/tables, "
-             "şekiller outputs/figures altında. Rapordaki sayılar bu dosyalardan otomatik okunur; tüm rastgele seçimlerde "
+           [("İçerik: ", True), ("src/ (config, datasets, preprocessing, quality), scripts/01–07 ve notebooks/00_colab_gpu_test.ipynb; tablolar "
+             "outputs/tables, şekiller outputs/figures, Colab çıktıları outputs/colab_gpu_test altında. Rapordaki sayılar bu dosyalardan otomatik okunur; tüm rastgele seçimlerde "
              "seed = 42. Veri setleri lisansları gereği depoya konmadı; kaynakları README'de.", False)]], size=9)
 hyperlink(ev.paragraphs[0]._p[2], INFO["repo_url"], ev)  # 2nd run (index 0 = pPr) -> clickable link
 
@@ -367,12 +385,38 @@ figure(ev, "yolo_label_check.png", "Şekil 8. Etiket dönüşümü doğru mu?",
        f"{int(issues.get('empty_box_dropped', 0))} hatalı (sıfır alanlı) kutu atıldı. Soldaki BCCD görüntüsünde bazı eritrositler "
        "etiketsiz; bu BCCD'nin bilinen etiket eksikliği, bu yüzden Hafta 3'te TXL-PBC ile karşılaştırma yapılacak.")
 
+small_table(ev, ["Ne ölçüldü", "Sonuç"], [
+    ["Ortam", f"{colab['gpu']} ({tr(colab['gpu_mem_gb'])} GB), CUDA {colab['cuda']}, PyTorch {colab['torch'].split('+')[0]}, "
+              f"Ultralytics {colab['ultralytics']}, Python {colab['python']}"],
+    ["Veri bölmesi Colab'da yeniden üretildi mi?",
+     "Evet: görüntü ve sınıf sayıları yereldekiyle birebir aynı (seed = 42)" if colab["split_same_as_local"]
+     else "Hayır: Colab'daki bölme yereldekinden farklı çıktı"],
+    ["Bir eğitim turu (epok) süresi", f"GPU {tr(colab['gpu_s_per_epoch'])} sn, CPU {tr(colab['cpu_s_per_epoch'])} sn "
+                                      f"→ GPU yaklaşık {colab['speedup']:.0f} kat hızlı"],
+    ["GPU'da görüntü başına tahmin süresi", f"{tr(colab['gpu_inference_ms_per_img'])} ms"],
+    [f"Deneme modeli, doğrulama bölmesi, mAP@0,5 ({colab['epochs']} epok)",
+     f"genel {tr(colab['val_map50'], 3)}; "
+     + ", ".join(f"{k} {tr(v, 3)}" for k, v in colab["val_ap50_per_class"].items())],
+], [5.5, 10.7], "Tablo 4. Colab GPU denemesi (yalnızca ortam testi)")
+explain(ev, f"GPU satırındaki süre ilk epok dışındaki {colab['epochs'] - 1} epokun ortalamasıdır (ilk epok ısınma içerir); CPU'da 1 epok "
+            "ölçüldü. Her epok sonundaki doğrulama süreye dahil. mAP@0,5 = tespit başarısı ölçütü (0–1; 1 = tüm hücreler doğru kutuyla bulundu).",
+        f"Colab'ın ücretsiz GPU'su bu proje için çalışıyor ve eğitimi belirgin biçimde hızlandırıyor. Doğrulama mAP@0,5 değeri "
+        f"{tr(colab['val_map50'], 3)} çıktı; en zayıf sınıf {min(colab['val_ap50_per_class'], key=colab['val_ap50_per_class'].get)}. "
+        f"Ancak bu değer yalnızca {colab['epochs']} epokta ve {split.loc['val', 'images']} görüntülük küçük doğrulama bölmesinde ölçüldüğü için "
+        "H2 sonucu değildir; yalnızca veri → eğitim → değerlendirme hattının uçtan uca çalıştığını gösterir. "
+        "Test bölmesine dokunulmadı; o, Hafta 3'teki asıl eğitimin değerlendirmesine saklandı.")
+
+figure(ev, COLAB_DIR / "val_batch0_pred.jpg", "Şekil 9. Deneme modelinin doğrulama görüntülerindeki tahminleri",
+       "Colab'da eğitilen deneme modelinin bulduğu kutular; her kutunun üstünde sınıf adı ve modelin güveni (0–1) yazılı.",
+       COLAB_PRED_NOTE, width=13)
+
 # 2. Şimdiye Kadar Yapılanlar
 goals = [
     ("H1", "Veri hazırlama + ön işleme hattı", "90",
      "Ortak format ve görüntü düzeyinde karşılaştırmalı deney tamam. Ön işlemenin model başarısına etkisi Hafta 3'te ölçülecek, İTÜ verisine henüz erişilemedi."),
-    ("H2", "RBC, WBC, trombosit tespiti ve sayımı", "10",
-     "BCCD YOLO formatında ve bölünmüş, TXL-PBC hazır. Model eğitimi henüz yapılmadı."),
+    ("H2", "RBC, WBC, trombosit tespiti ve sayımı", "15",
+     f"BCCD YOLO formatında ve bölünmüş, TXL-PBC hazır. Colab GPU'da eğitim hattı {colab['epochs']} epokluk denemeyle "
+     "sınandı; asıl eğitim ve test seti değerlendirmesi Hafta 3'te."),
     ("H3", "Lökosit alt tipi + veri setleri arası test", "5",
      "Raabin ve PBC indirildi, ortak 5 sınıfın dağılımı çıkarıldı."),
     ("H4", "Eritrosit morfoloji analizi", "5",
@@ -391,12 +435,13 @@ write(T[6].rows[0].cells[0], [
     [("Taahhütten sapmalar: ", True),
      ("(1) H1'in \"ön işlemenin etkisi\" ölçütü şimdilik görüntü düzeyinde (renk farkı, kontrast, gürültü) karşılandı; "
       "model düzeyindeki etki Hafta 3'te raporlanacak. (2) Formda Raabin-WBC için yaklaşık 40.000 görüntü yazıyor; sınıflandırmada "
-      f"kullanılabilecek çift etiketli kesitler {thousands(ov.loc['Raabin-WBC', 'images'])} görüntüdür. (3) Colab GPU denemesi bu hafta yapılmadı.", False)],
+      f"kullanılabilecek çift etiketli kesitler {thousands(ov.loc['Raabin-WBC', 'images'])} görüntüdür. (3) Colab GPU denemesi hafta içinde yapılamadı; "
+      f"{colab_date} tarihinde tamamlanıp raporun bu güncellenmiş sürümüne eklendi.", False)],
 ])
 
 # 3. Gelecek Hafta Planı
 plan = [
-    ("Colab'da GPU ortamı; YOLO-n (COCO ön-eğitimli) modelinin BCCD-YOLO ile ince ayarı", "H2", "Test setinde mAP@0,5 ve sınıf bazında sonuçlar"),
+    ("YOLO11n (COCO ön-eğitimli) modelinin BCCD-YOLO ile Colab GPU'da tam ince ayarı", "H2", "Test setinde mAP@0,5 ve sınıf bazında sonuçlar"),
     ("TXL-PBC ile eğitim; BCCD'den gelen 160 görüntü test dışında tutularak BCCD ile karşılaştırma", "H2", "İki set için mAP tablosu"),
     ("Ön işlemeli (Reinhard + CLAHE) ve ön işlemesiz eğitimin karşılaştırılması", "H1 / H2", "Ön işlemenin model başarısına etkisi"),
     ("Görüntü başına sayım hatasının hesaplanması", "H2", "Sınıf bazında sayım hatası (hedef ≤ %10)"),

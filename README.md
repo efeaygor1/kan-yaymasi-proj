@@ -28,6 +28,7 @@ Veri setleri lisansları gereği depoda yok; aşağıdaki kaynaklardan indirilip
   5. `05_check_yolo_labels.py` — etiket kontrol görseli
   6. `06_make_report.py <sablon.docx>` — haftalık rapor şablonunu doldurur
   7. `07_report_figures.py` — rapordaki açıklamalı şekiller
+- `notebooks/00_colab_gpu_test.ipynb` — Colab GPU denemesi (GPU kontrolü, bölmenin Colab'da yeniden üretilmesi, kısa YOLO eğitimi); çıktısı `outputs/colab_gpu_test/` altına açılır
 - `outputs/tables`, `outputs/figures` — tüm deney sonuçları
 
 ## Veri setleri ve lisanslar

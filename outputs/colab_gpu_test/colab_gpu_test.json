@@ -1,0 +1,25 @@
+{
+  "gpu": "Tesla T4",
+  "gpu_mem_gb": 14.6,
+  "cuda": "13.0",
+  "torch": "2.14.1+cu130",
+  "python": "3.13.16",
+  "repo_commit": "31b63a5",
+  "split_same_as_local": true,
+  "ultralytics": "8.4.226",
+  "gpu_total_s": 65.9,
+  "gpu_s_per_epoch": 4.5,
+  "gpu_first_epoch_s": 11.9,
+  "cpu_s_per_epoch": 184.2,
+  "speedup": 40.9,
+  "epochs": 5,
+  "val_map50": 0.893,
+  "val_map50_95": 0.602,
+  "val_ap50_per_class": {
+    "WBC": 0.988,
+    "RBC": 0.84,
+    "Platelets": 0.852
+  },
+  "gpu_inference_ms_per_img": 6.1,
+  "date": "2026-12-03"
+}
