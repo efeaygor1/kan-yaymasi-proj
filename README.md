@@ -30,9 +30,12 @@ Veri setleri lisansları gereği depoda yok; aşağıdaki kaynaklardan indirilip
   7. `07_report_figures.py` — rapordaki açıklamalı şekiller
   8. `08_txlpbc_split.py` — TXL-PBC'nin sızıntısız bölmesi (BCCD kökenli görüntüler BCCD bölmesini izler)
   9. `09_make_preprocessed.py <set> <referans>` — Reinhard + CLAHE uygulanmış YOLO veri kopyası (renk hedefi referansın eğitim görüntülerinden)
+  15. `15_wbc_prepare.py` — H3: lökosit kesitleri (Raabin, PBC; 5 ortak sınıf) 224 px'e küçültülür, fotoğraf bazlı train/val bölmesi, TestA sızıntı işareti, renk hedefleri, Colab'a yüklenecek `wbc_224.zip`
+- `src/wbc.py` — H3: lökosit veri yükleyici, EfficientNet-B0 / DenseNet-121 ince ayarı, test görüntülerine renk normalizasyonu (Reinhard, histogram eşleme), ölçütler
 - `src/detection.py` — YOLO ile sayım ve görüntü başına sayım hatası (güven eşiği doğrulama setinde seçilir)
 - `notebooks/00_colab_gpu_test.ipynb` — Colab GPU denemesi (GPU kontrolü, bölmenin Colab'da yeniden üretilmesi, kısa YOLO eğitimi); çıktısı `outputs/colab_gpu_test/` altına açılır
 - `notebooks/01_yolo_tespit.ipynb` — Hafta 3: dört YOLO11n eğitimi (BCCD / TXL-PBC × ham / ön işlemeli), test setlerinde mAP@0,5 ve sayım hatası; çıktısı `outputs/yolo_hafta3/` altına açılır
+- `notebooks/02_lokosit_siniflandirma.ipynb` — H3: Raabin'de iki model eğitimi, Raabin TestA / Test-B / PBC'de test (ham, Reinhard, histogram eşleme); çıktısı `outputs/lokosit_h3/` altına açılır
 - `outputs/tables`, `outputs/figures` — tüm deney sonuçları
 
 ## Veri setleri ve lisanslar

@@ -1,0 +1,7 @@
+cls,raabin_train,raabin_val,raabin_testA,raabin_testB,pbc,raabin_testA (paylaşılan foto hariç)
+neutrophil,5341,890,2660,1971,3329,2462.0
+lymphocyte,2081,346,1034,148,1214,962.0
+monocyte,481,80,234,0,1420,226.0
+eosinophil,638,106,322,0,3117,162.0
+basophil,181,31,89,0,1218,88.0
+toplam,8722,1453,4339,2119,10298,3900.0
