@@ -214,6 +214,8 @@ def evaluate(model, root, manifest, targets, device, batch=128, workers=2, test_
     rows, probs = [], {}
     for name, (select, norms) in test_sets.items():
         df = manifest[select(manifest)]
+        if df.empty:          # e.g. PBC on Colab (it is scored on the local machine)
+            continue
         present = sorted(df.label.unique())
         for norm in norms:
             dl = torch.utils.data.DataLoader(CropSet(root, df, norm, targets), batch_size=batch, num_workers=workers)
@@ -221,3 +223,36 @@ def evaluate(model, root, manifest, targets, device, batch=128, workers=2, test_
             probs[name, norm] = (df.label.to_numpy(), p)
             rows.append({"test_set": name, "norm": norm, **scores(df.label.to_numpy(), p, present)})
     return pd.DataFrame(rows), probs
+
+
+NORM_TR = {"none": "ham", "reinhard": "Reinhard", "histmatch": "histogram eşleme"}
+
+
+def confusion_figure(probs, scores_df, panels, title, path):
+    """Row-normalised confusion matrices side by side: cell = % of the TRUE class (row) that
+    went to the predicted class (column). A dark diagonal = good."""
+    import matplotlib.pyplot as plt
+    short = [c[:4] for c in CLASSES]
+    panels = [k for k in panels if k in probs]
+    fig, axes = plt.subplots(1, len(panels), figsize=(4 * len(panels), 4.6), squeeze=False)
+    for ax, key in zip(axes[0], panels):
+        y, p = probs[key]
+        cm = confusion(y, p).astype(float)
+        cm = 100 * cm / np.maximum(cm.sum(1, keepdims=True), 1)
+        ax.imshow(cm, cmap="Blues", vmin=0, vmax=100)
+        for i in range(len(short)):
+            for j in range(len(short)):
+                if cm[i, j] >= 0.5:
+                    ax.text(j, i, f"{cm[i, j]:.0f}", ha="center", va="center", fontsize=8,
+                            color="white" if cm[i, j] > 50 else "black")
+        row = scores_df[(scores_df.test_set == key[0]) & (scores_df.norm == key[1])].iloc[0]
+        ax.set_title(f"{key[0].split(' (')[0]} – {NORM_TR[key[1]]}\n"
+                     f"doğruluk %{row['accuracy_%']:.1f}, makro F1 %{row['macro_F1_%']:.1f}", fontsize=10)
+        ax.set_xticks(range(len(short)), short, fontsize=8)
+        ax.set_yticks(range(len(short)), short, fontsize=8)
+        ax.set_xlabel("tahmin")
+        ax.set_ylabel("gerçek")
+    fig.suptitle(title, fontsize=12)
+    fig.tight_layout()
+    fig.savefig(path, dpi=130)
+    return fig

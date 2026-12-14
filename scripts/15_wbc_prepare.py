@@ -11,16 +11,21 @@ Leakage check: Raabin crops are cut from microscope photos and one photo can giv
 (group split). The official TestA shares 278 photos with Train; those test crops are flagged
 (shared_photo) so the notebook also reports the score WITHOUT them.
 
-Every crop is resized to 224 x 224 (the networks' input size) and saved as JPEG, so the zip to
-upload to Google Drive is small. Colour normalisation is NOT done here (the notebook does it on
+Every crop is resized to 224 x 224 (the networks' input size) and saved as JPEG, which makes
+training faster. Colour normalisation is NOT done here (the notebook does it on
 the fly), only the colour targets are computed, from the TRAINING crops.
 
 Outputs
   PROCESSED/wbc_224/...            resized crops + manifest.csv + colour_targets.npz
-  PROCESSED/wbc_224.zip            to upload to Google Drive (MyDrive/kanyayma_veri/)
+  PROCESSED/wbc_224.zip            optional (--zip), if the crops are to be uploaded somewhere
   tables/wbc_split.csv             crops per set and class
+  tables/wbc_manifest_sha256.txt   fingerprint of the Raabin split: the Colab notebook re-runs this
+                                   script on freshly downloaded Raabin data (without PBC) and checks
+                                   it gets the SAME split
   figures/wbc_colour_norm.png      the same classes in each set, before / after normalisation
 """
+import argparse
+import hashlib
 import shutil
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -50,7 +55,10 @@ def collect():
     for p in list_images("pbc"):
         rows.append({"src": p, "dataset": "pbc", "part": "all", "cls": p.parent.name.lower(), "photo": p.stem})
     df = pd.DataFrame(rows)
-    df = df[df.cls.isin(CLASSES)].reset_index(drop=True)   # PBC: drop erythroblast, ig, platelet
+    df = df[df.cls.isin(CLASSES)]
+    # canonical order (Windows and Linux sort paths differently): the split must not depend on the OS
+    df["name"] = [Path(p).name for p in df.src]
+    df = df.sort_values(["dataset", "part", "cls", "name"]).reset_index(drop=True)   # PBC: drop erythroblast, ig, platelet
     df["label"] = df.cls.map(CLASSES.index)
     return df
 
@@ -107,13 +115,23 @@ def colour_figure(df, targets):
     plt.close(fig)
 
 
+def fingerprint(df):
+    # Raabin rows only: PBC is used whole (no split to reproduce) and is not downloaded on Colab
+    text = df[df.dataset == "raabin"][["file", "set", "label", "shared_photo"]].to_csv(index=False, lineterminator="\n")
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--zip", action="store_true", help="also pack the crops into wbc_224.zip")
+    args = ap.parse_args()
     df = assign_sets(collect())
     if OUT.exists():
         shutil.rmtree(OUT)
     with ThreadPoolExecutor(8) as ex:
         list(ex.map(resize_one, [(s, OUT / f) for s, f in zip(df.src, df.file)]))
-    df.drop(columns="src").to_csv(OUT / "manifest.csv", index=False)
+    df.drop(columns=["src", "name"]).to_csv(OUT / "manifest.csv", index=False)
+    (TABLES / "wbc_manifest_sha256.txt").write_text(fingerprint(df) + "\n")
 
     rng = np.random.default_rng(SEED)
     tr_files = df[df.set == "raabin_train"].file.to_numpy()
@@ -121,7 +139,8 @@ def main():
     np.savez(OUT / "colour_targets.npz", **targets)
 
     table = df.pivot_table(index="cls", columns="set", values="file", aggfunc="count", fill_value=0)
-    table = table.reindex(CLASSES)[["raabin_train", "raabin_val", "raabin_testA", "raabin_testB", "pbc"]]
+    table = table.reindex(index=CLASSES, columns=["raabin_train", "raabin_val", "raabin_testA", "raabin_testB", "pbc"],
+                          fill_value=0)
     table.loc["toplam"] = table.sum()
     table["raabin_testA (paylaşılan foto hariç)"] = (
         df[(df.set == "raabin_testA") & ~df.shared_photo].groupby("cls").size().reindex(CLASSES).fillna(0).astype(int))
@@ -133,8 +152,9 @@ def main():
           "| TestA crops from Train photos:", int(df.shared_photo.sum()))
 
     colour_figure(df, targets)
-    zip_path = shutil.make_archive(str(OUT), "zip", OUT)
-    print(f"{zip_path}: {Path(zip_path).stat().st_size / 2**20:.0f} MB")
+    if args.zip:
+        zip_path = shutil.make_archive(str(OUT), "zip", OUT)
+        print(f"{zip_path}: {Path(zip_path).stat().st_size / 2**20:.0f} MB")
 
 
 if __name__ == "__main__":
