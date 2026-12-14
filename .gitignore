@@ -12,3 +12,6 @@ __pycache__/
 data/
 *.zip
 *.rar
+
+# course slides (instructor material, not ours to publish)
+ders_slaytlari/

@@ -1,0 +1,6 @@
+Source_Dataset,train,val,test,toplam
+BCCD,118,22,20,160
+BCDD,70,16,14,100
+PBC,353,97,50,500
+Raabin-WBC,358,98,44,500
+toplam,899,233,128,1260

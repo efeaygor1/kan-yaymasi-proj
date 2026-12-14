@@ -8,3 +8,4 @@ scikit-learn
 python-docx
 pymupdf
 tqdm
+ultralytics
