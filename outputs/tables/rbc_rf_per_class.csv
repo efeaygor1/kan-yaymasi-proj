@@ -1,0 +1,14 @@
+,n,precision,recall,f1
+Normal,1138,78.8,78.8,78.8
+Spherocyte,650,90.2,91.8,91.0
+Target,428,77.3,70.8,73.9
+Ovalocyte,398,75.1,74.9,75.0
+Stomatocyte,375,67.0,82.4,73.9
+Elliptocyte,205,77.0,86.3,81.4
+Hypochromia,170,71.8,52.4,60.5
+Schistocyte,144,69.8,61.1,65.2
+Burr,143,52.1,51.0,51.6
+Macrocyte,134,67.6,74.6,70.9
+Microcyte,84,62.3,57.1,59.6
+Teardrop,55,59.1,47.3,52.5
+Uncategorised,26,54.5,23.1,32.4

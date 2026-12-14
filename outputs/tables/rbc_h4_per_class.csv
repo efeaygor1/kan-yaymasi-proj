@@ -1,0 +1,14 @@
+,n,Klasik ölçümler + RF,CNN (ResNet-18),Hibrit (w=0.5)
+Normal,1138,79.0,84.2,86.3
+Spherocyte,650,90.2,94.5,95.0
+Target,428,71.7,91.4,92.2
+Ovalocyte,398,74.6,87.3,87.1
+Stomatocyte,375,72.8,88.6,87.1
+Elliptocyte,205,80.6,100.0,100.0
+Hypochromia,170,59.9,71.8,75.3
+Schistocyte,144,62.3,74.4,76.3
+Burr,143,51.4,83.3,84.6
+Macrocyte,134,71.5,83.8,83.8
+Microcyte,84,57.3,62.8,67.7
+Teardrop,55,54.7,70.6,73.2
+Uncategorised,26,36.8,66.7,74.5

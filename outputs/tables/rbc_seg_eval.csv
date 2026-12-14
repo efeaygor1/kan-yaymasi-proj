@@ -1,0 +1,15 @@
+class,n_points,hit_pct,split_ok_pct
+TÜMÜ,22106,95.9,94.7
+Normal,6330,99.3,98.1
+Spherocyte,3449,99.8,98.5
+Target,2753,84.2,82.5
+Ovalocyte,2140,99.5,98.4
+Stomatocyte,1996,99.0,99.0
+Hypochromia,1063,84.0,83.8
+Elliptocyte,1052,99.5,99.5
+Schistocyte,897,83.8,83.3
+Burr,785,98.3,96.2
+Macrocyte,689,99.7,99.7
+Microcyte,461,96.5,95.7
+Teardrop,307,90.9,90.2
+Uncategorised,184,95.7,67.9
