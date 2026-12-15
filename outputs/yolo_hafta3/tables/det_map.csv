@@ -1,0 +1,25 @@
+model,test_set,images,mAP50,mAP50-95,AP50 WBC,AP50 RBC,AP50 Platelets
+bccd_ham,BCCD test,54,0.944,0.636,1.0,0.903,0.928
+bccd_ham,TXL-PBC test,128,0.849,0.57,0.905,0.958,0.684
+bccd_ham,"TXL-PBC test, kaynak BCCD",20,0.974,0.733,1.0,0.949,0.972
+bccd_ham,"TXL-PBC test, kaynak BCDD",14,0.958,0.656,0.95,0.966,
+bccd_ham,"TXL-PBC test, kaynak PBC",50,0.895,0.559,0.933,0.971,0.781
+bccd_ham,"TXL-PBC test, kaynak Raabin-WBC",44,0.587,0.424,0.787,0.944,0.03
+bccd_onisl,BCCD test,54,0.93,0.624,1.0,0.9,0.891
+bccd_onisl,TXL-PBC test,128,0.846,0.617,0.763,0.95,0.825
+bccd_onisl,"TXL-PBC test, kaynak BCCD",20,0.98,0.76,1.0,0.963,0.976
+bccd_onisl,"TXL-PBC test, kaynak BCDD",14,0.972,0.638,0.982,0.961,
+bccd_onisl,"TXL-PBC test, kaynak PBC",50,0.982,0.737,0.999,0.961,0.987
+bccd_onisl,"TXL-PBC test, kaynak Raabin-WBC",44,0.463,0.34,0.447,0.917,0.024
+txl_ham,BCCD test,54,0.918,0.614,0.993,0.841,0.922
+txl_ham,TXL-PBC test,128,0.992,0.863,1.0,0.985,0.99
+txl_ham,"TXL-PBC test, kaynak BCCD",20,0.988,0.817,1.0,0.968,0.995
+txl_ham,"TXL-PBC test, kaynak BCDD",14,0.997,0.812,1.0,0.994,
+txl_ham,"TXL-PBC test, kaynak PBC",50,0.995,0.915,1.0,0.988,0.997
+txl_ham,"TXL-PBC test, kaynak Raabin-WBC",44,0.831,0.685,1.0,0.992,0.5
+txl_onisl,BCCD test,54,0.906,0.611,0.998,0.841,0.879
+txl_onisl,TXL-PBC test,128,0.989,0.857,1.0,0.986,0.982
+txl_onisl,"TXL-PBC test, kaynak BCCD",20,0.992,0.81,1.0,0.976,1.0
+txl_onisl,"TXL-PBC test, kaynak BCDD",14,0.997,0.784,1.0,0.994,
+txl_onisl,"TXL-PBC test, kaynak PBC",50,0.997,0.915,1.0,0.992,0.999
+txl_onisl,"TXL-PBC test, kaynak Raabin-WBC",44,0.74,0.631,1.0,0.987,0.234

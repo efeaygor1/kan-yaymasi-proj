@@ -1,0 +1,15 @@
+{
+  "gpu": "Tesla T4",
+  "gpu_mem_gb": 14.6,
+  "cuda": "13.0",
+  "torch": "2.14.1+cu130",
+  "python": "3.13.18",
+  "repo_commit": "a58c584",
+  "date": "2026-12-15",
+  "epochs": 15,
+  "batch": 64,
+  "lr": 0.001,
+  "seed": 42,
+  "efficientnet_b0_train_s": 369,
+  "densenet121_train_s": 694
+}

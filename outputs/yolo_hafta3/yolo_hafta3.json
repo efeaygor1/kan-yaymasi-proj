@@ -1,0 +1,21 @@
+{
+  "gpu": "Tesla T4",
+  "gpu_mem_gb": 14.6,
+  "cuda": "13.0",
+  "torch": "2.14.1+cu130",
+  "python": "3.13.18",
+  "repo_commit": "2d557ac",
+  "bccd_commit": "d272fb1",
+  "txlpbc_commit": "fd9aadd",
+  "bccd_yolo_split_same_as_local": true,
+  "txlpbc_split_same_as_local": true,
+  "ultralytics": "8.4.238",
+  "date": "2026-12-14",
+  "epochs_max": 100,
+  "patience": 20,
+  "samples": {
+    "BCCD": "6a21b15bd43d5232a97fc01987c6d317.png",
+    "PBC": "f7d61e050ebf5ecd82f16fbe18ba3040.png",
+    "Raabin-WBC": "b362c99c16745f5da9c5bcfc14e5fe98.png"
+  }
+}

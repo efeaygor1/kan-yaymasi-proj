@@ -1,0 +1,5 @@
+model,conf_threshold,epochs_trained,train_s
+bccd_ham,0.55,66,330
+bccd_onisl,0.45,33,162
+txl_ham,0.65,87,1496
+txl_onisl,0.65,81,1693

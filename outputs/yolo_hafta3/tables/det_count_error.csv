@@ -1,0 +1,73 @@
+model,test_set,class,images,true_cells,pred_cells,MAE,error_%,total_error_%
+bccd_ham,BCCD test,WBC,54,54,55,0.02,0.0,1.85
+bccd_ham,BCCD test,RBC,54,607,702,3.35,29.39,15.65
+bccd_ham,BCCD test,Platelets,54,58,57,0.24,21.2,1.72
+bccd_ham,TXL-PBC test,WBC,128,136,100,0.48,45.05,26.47
+bccd_ham,TXL-PBC test,RBC,128,1721,1108,4.85,35.3,35.62
+bccd_ham,TXL-PBC test,Platelets,128,44,14,0.25,73.33,68.18
+bccd_ham,"TXL-PBC test, kaynak BCCD",WBC,20,21,21,0.0,0.0,0.0
+bccd_ham,"TXL-PBC test, kaynak BCCD",RBC,20,398,295,5.25,24.83,25.88
+bccd_ham,"TXL-PBC test, kaynak BCCD",Platelets,20,14,12,0.2,24.44,14.29
+bccd_ham,"TXL-PBC test, kaynak BCDD",WBC,14,14,13,0.07,7.14,7.14
+bccd_ham,"TXL-PBC test, kaynak BCDD",RBC,14,230,126,7.43,43.34,45.22
+bccd_ham,"TXL-PBC test, kaynak BCDD",Platelets,14,0,0,0.0,,
+bccd_ham,"TXL-PBC test, kaynak PBC",WBC,50,55,32,0.46,40.33,41.82
+bccd_ham,"TXL-PBC test, kaynak PBC",RBC,50,635,430,4.14,29.77,32.28
+bccd_ham,"TXL-PBC test, kaynak PBC",Platelets,50,28,0,0.56,100.0,100.0
+bccd_ham,"TXL-PBC test, kaynak Raabin-WBC",WBC,44,46,34,0.86,82.95,26.09
+bccd_ham,"TXL-PBC test, kaynak Raabin-WBC",RBC,44,458,283,4.11,41.06,38.21
+bccd_ham,"TXL-PBC test, kaynak Raabin-WBC",Platelets,44,2,0,0.05,100.0,100.0
+bccd_onisl,BCCD test,WBC,54,54,55,0.02,0.0,1.85
+bccd_onisl,BCCD test,RBC,54,607,874,5.43,50.14,43.99
+bccd_onisl,BCCD test,Platelets,54,58,43,0.39,32.24,25.86
+bccd_onisl,TXL-PBC test,WBC,128,136,420,2.25,220.44,208.82
+bccd_onisl,TXL-PBC test,RBC,128,1721,1277,3.69,28.07,25.8
+bccd_onisl,TXL-PBC test,Platelets,128,44,18,0.25,67.12,59.09
+bccd_onisl,"TXL-PBC test, kaynak BCCD",WBC,20,21,21,0.0,0.0,0.0
+bccd_onisl,"TXL-PBC test, kaynak BCCD",RBC,20,398,354,3.1,14.62,11.06
+bccd_onisl,"TXL-PBC test, kaynak BCCD",Platelets,20,14,12,0.1,4.44,14.29
+bccd_onisl,"TXL-PBC test, kaynak BCDD",WBC,14,14,20,0.43,42.86,42.86
+bccd_onisl,"TXL-PBC test, kaynak BCDD",RBC,14,230,156,5.29,30.36,32.17
+bccd_onisl,"TXL-PBC test, kaynak BCDD",Platelets,14,0,0,0.0,,
+bccd_onisl,"TXL-PBC test, kaynak PBC",WBC,50,55,56,0.1,7.33,1.82
+bccd_onisl,"TXL-PBC test, kaynak PBC",RBC,50,635,507,2.88,21.2,20.16
+bccd_onisl,"TXL-PBC test, kaynak PBC",Platelets,50,28,4,0.48,85.23,85.71
+bccd_onisl,"TXL-PBC test, kaynak Raabin-WBC",WBC,44,46,307,5.93,584.09,567.39
+bccd_onisl,"TXL-PBC test, kaynak Raabin-WBC",RBC,44,458,293,3.84,38.69,36.03
+bccd_onisl,"TXL-PBC test, kaynak Raabin-WBC",Platelets,44,2,3,0.11,100.0,50.0
+txl_ham,BCCD test,WBC,54,54,54,0.04,1.89,0.0
+txl_ham,BCCD test,RBC,54,607,982,7.57,67.41,61.78
+txl_ham,BCCD test,Platelets,54,58,57,0.28,23.7,1.72
+txl_ham,TXL-PBC test,WBC,128,136,134,0.02,0.52,1.47
+txl_ham,TXL-PBC test,RBC,128,1721,1954,2.29,18.91,13.54
+txl_ham,TXL-PBC test,Platelets,128,44,44,0.05,12.12,0.0
+txl_ham,"TXL-PBC test, kaynak BCCD",WBC,20,21,21,0.0,0.0,0.0
+txl_ham,"TXL-PBC test, kaynak BCCD",RBC,20,398,441,2.75,14.29,10.8
+txl_ham,"TXL-PBC test, kaynak BCCD",Platelets,20,14,13,0.05,11.11,7.14
+txl_ham,"TXL-PBC test, kaynak BCDD",WBC,14,14,14,0.0,0.0,0.0
+txl_ham,"TXL-PBC test, kaynak BCDD",RBC,14,230,300,5.0,31.76,30.43
+txl_ham,"TXL-PBC test, kaynak BCDD",Platelets,14,0,0,0.0,,
+txl_ham,"TXL-PBC test, kaynak PBC",WBC,50,55,53,0.04,1.33,3.64
+txl_ham,"TXL-PBC test, kaynak PBC",RBC,50,635,701,1.8,15.13,10.39
+txl_ham,"TXL-PBC test, kaynak PBC",Platelets,50,28,29,0.06,9.09,3.57
+txl_ham,"TXL-PBC test, kaynak Raabin-WBC",WBC,44,46,46,0.0,0.0,0.0
+txl_ham,"TXL-PBC test, kaynak Raabin-WBC",RBC,44,458,537,2.11,23.12,17.25
+txl_ham,"TXL-PBC test, kaynak Raabin-WBC",Platelets,44,2,0,0.05,100.0,100.0
+txl_onisl,BCCD test,WBC,54,54,50,0.11,9.43,7.41
+txl_onisl,BCCD test,RBC,54,607,947,7.3,63.24,56.01
+txl_onisl,BCCD test,Platelets,54,58,48,0.37,29.53,17.24
+txl_onisl,TXL-PBC test,WBC,128,136,134,0.02,0.52,1.47
+txl_onisl,TXL-PBC test,RBC,128,1721,1944,2.24,18.4,12.96
+txl_onisl,TXL-PBC test,Platelets,128,44,39,0.05,14.85,11.36
+txl_onisl,"TXL-PBC test, kaynak BCCD",WBC,20,21,21,0.0,0.0,0.0
+txl_onisl,"TXL-PBC test, kaynak BCCD",RBC,20,398,439,2.75,14.48,10.3
+txl_onisl,"TXL-PBC test, kaynak BCCD",Platelets,20,14,12,0.1,13.33,14.29
+txl_onisl,"TXL-PBC test, kaynak BCDD",WBC,14,14,14,0.0,0.0,0.0
+txl_onisl,"TXL-PBC test, kaynak BCDD",RBC,14,230,298,4.86,30.5,29.57
+txl_onisl,"TXL-PBC test, kaynak BCDD",Platelets,14,0,0,0.0,,
+txl_onisl,"TXL-PBC test, kaynak PBC",WBC,50,55,53,0.04,1.33,3.64
+txl_onisl,"TXL-PBC test, kaynak PBC",RBC,50,635,704,1.94,15.98,10.87
+txl_onisl,"TXL-PBC test, kaynak PBC",Platelets,50,28,28,0.04,6.82,0.0
+txl_onisl,"TXL-PBC test, kaynak Raabin-WBC",WBC,44,46,46,0.0,0.0,0.0
+txl_onisl,"TXL-PBC test, kaynak Raabin-WBC",RBC,44,458,537,2.07,22.22,17.25
+txl_onisl,"TXL-PBC test, kaynak Raabin-WBC",Platelets,44,2,0,0.05,100.0,100.0
