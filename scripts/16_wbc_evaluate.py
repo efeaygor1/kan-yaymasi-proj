@@ -1,8 +1,7 @@
 """H3 step 3: score the models trained on Colab on EVERY test set, on this machine (CPU).
 
-Why here and not on Colab: PBC's download address (Mendeley Data) refuses command-line downloads,
-so PBC is only on this machine. The Raabin sets are scored again too; their numbers must match the
-notebook's (same weights, same crops), which is a check that nothing differs between the two runs.
+Why here and not on Colab: scoring needs no GPU, and the test sets do not have to be uploaded.
+Colab only sees the train and validation crops, so test images cannot influence the training.
 
 Input : DATA_ROOT/models/lokosit_h3/<model>.pt   (weights/ folder of the notebook's lokosit_h3.zip)
         PROCESSED/wbc_224/                       (scripts/15_wbc_prepare.py)

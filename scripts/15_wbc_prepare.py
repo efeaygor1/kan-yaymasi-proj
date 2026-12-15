@@ -17,17 +17,18 @@ the fly), only the colour targets are computed, from the TRAINING crops.
 
 Outputs
   PROCESSED/wbc_224/...            resized crops + manifest.csv + colour_targets.npz
-  PROCESSED/wbc_224.zip            optional (--zip), if the crops are to be uploaded somewhere
+  PROCESSED/wbc_train.zip          only with --zip: train + validation crops, to upload to Google Drive
+                                   (the test sets stay here, scripts/16 scores them locally)
   tables/wbc_split.csv             crops per set and class
-  tables/wbc_manifest_sha256.txt   fingerprint of the Raabin split: the Colab notebook re-runs this
-                                   script on freshly downloaded Raabin data (without PBC) and checks
-                                   it gets the SAME split
+  tables/wbc_manifest_sha256.txt   fingerprint of the Raabin split: the Colab notebook checks that
+                                   the uploaded package belongs to this split
   figures/wbc_colour_norm.png      the same classes in each set, before / after normalisation
 """
 import argparse
 import hashlib
 import shutil
 import sys
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -43,6 +44,7 @@ from src.datasets import list_images  # noqa: E402
 from src.wbc import CLASSES, SIZE, colour_targets, normalise, read_rgb  # noqa: E402
 
 OUT = PROCESSED / "wbc_224"
+JPEG_QUALITY = 85  # the SAME for every set, so compression is not a train/test difference
 N_TARGET = 500  # training crops used for the colour targets
 
 
@@ -81,7 +83,7 @@ def resize_one(args):
     src, dst = args
     dst.parent.mkdir(parents=True, exist_ok=True)
     im = cv2.resize(cv2.imread(str(src)), (SIZE, SIZE), interpolation=cv2.INTER_AREA)
-    cv2.imwrite(str(dst), im, [cv2.IMWRITE_JPEG_QUALITY, 95])
+    cv2.imwrite(str(dst), im, [cv2.IMWRITE_JPEG_QUALITY, JPEG_QUALITY])
 
 
 def colour_figure(df, targets):
@@ -116,14 +118,14 @@ def colour_figure(df, targets):
 
 
 def fingerprint(df):
-    # Raabin rows only: PBC is used whole (no split to reproduce) and is not downloaded on Colab
+    # Raabin rows only: PBC is used whole, it has no split to reproduce
     text = df[df.dataset == "raabin"][["file", "set", "label", "shared_photo"]].to_csv(index=False, lineterminator="\n")
     return hashlib.sha256(text.encode()).hexdigest()
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--zip", action="store_true", help="also pack the crops into wbc_224.zip")
+    ap.add_argument("--zip", action="store_true", help="also pack the train/val crops into wbc_train.zip")
     args = ap.parse_args()
     df = assign_sets(collect())
     if OUT.exists():
@@ -153,8 +155,12 @@ def main():
 
     colour_figure(df, targets)
     if args.zip:
-        zip_path = shutil.make_archive(str(OUT), "zip", OUT)
-        print(f"{zip_path}: {Path(zip_path).stat().st_size / 2**20:.0f} MB")
+        zip_path = PROCESSED / "wbc_train.zip"
+        with zipfile.ZipFile(zip_path, "w") as z:      # JPEGs are already compressed: store only
+            z.write(OUT / "manifest.csv", "manifest.csv")
+            for f in df[df.set.isin(["raabin_train", "raabin_val"])].file:
+                z.write(OUT / f, f)
+        print(f"{zip_path}: {zip_path.stat().st_size / 2**20:.0f} MB")
 
 
 if __name__ == "__main__":
