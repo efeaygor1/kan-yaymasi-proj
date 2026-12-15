@@ -9,3 +9,5 @@ python-docx
 pymupdf
 tqdm
 ultralytics
+gradio
+pytest

@@ -7,7 +7,43 @@ eritrosit morfolojisini ölçen modüler bir sistem. Sistem tanı koymaz; uzmana
 
 ## Durum
 - **H1 – Veri hazırlama + ön işleme hattı:** tamamlandı (keşifsel analiz, ön işleme karşılaştırma deneyi, kalite kontrolü, BCCD → YOLO).
-- H2–H5: devam ediyor.
+- **H2 – Tespit ve sayım:** mAP@0,5 hedefi (≥ %85) tuttu (TXL-PBC test: %99,2); eritrosit sayım hatası hedefi (≤ %10) kenar kuralıyla tuttu (%19,6 → %7,3); lökosit %0,5, trombosit %15,2 (testte yalnızca 44 trombosit).
+- **H3 – Lökosit alt tipi:** kendi setinde doğruluk %97–98; başka laboratuvarda belirgin düşüş var.
+- **H4 – Eritrosit morfolojisi:** Chula-RBC-12'de modül testinde makro F1 %83,3; birleşik sistemde %71,4 (aşağıya bakın).
+- **H5 – Birleşik prototip:** çalışıyor; CPU'da görüntü başına en fazla 1,7 sn (hedef < 5 sn).
+- Sıradaki iş: doğruluğun iyileştirilmesi.
+
+## Prototip
+```
+python app.py        # http://127.0.0.1:7860
+```
+Görüntü yüklenir; kalite kontrolü, sayım, lökosit alt tipi, eritrosit ölçümleri ve biçimleri tek bir raporda gösterilir (HTML olarak indirilebilir).
+
+![Örnek çıktı](outputs/figures/pipeline_example.png)
+
+Eğitilmiş ağırlıklar depoda yoktur. `KanYaymasi_veri/models/` altında beklenenler: `yolo_hafta3/txl_ham.pt`, `lokosit_h3/efficientnet_b0.pt`
+(not defterleri 01 ve 02), `rbc_system_resnet18.pt`, `rbc_system_rf.joblib` (betik 18). Ayrıca `processed/wbc_224/colour_targets.npz` (betik 15) gerekir.
+
+### Birleşik sistemin sonuçları
+| Ölçüm | Sonuç |
+|---|---|
+| Süre, görüntü başına (dizüstü, CPU) | ortanca 0,4–0,9 sn, en uzun 1,7 sn |
+| Eritrosit sayım hatası, TXL-PBC test (128 görüntü) | %7,3 (kenar kuralı olmadan %19,6) |
+| Lökosit alt tipi, Raabin TestA (300 görüntü, tespit dahil) | %94,7 |
+| Lökosit alt tipi, PBC (50 görüntü, başka laboratuvar) | %32,0 |
+| Eritrosit biçimi, Chula test (makro F1 / doğruluk) | %71,4 / %82,0 |
+| Etiketli Chula hücrelerinden bulunan | %88,5 |
+| "Çoğu hücre anormal" uyarısı, Chula test | duyarlılık %77 (91 görüntü), özgüllük %94 (17 görüntü) |
+
+**Kenar kuralı:** Fazla sayılan eritrositlerin %96'sı, görüntü kenarında yalnızca ince bir dilimi görünen gerçek hücrelerdi. Kenardaki hücre artık
+görünen kısa kenarı tipik hücre çapının en az 0,45 katıysa sayılır. Oran doğrulama setinde seçildi (`21_count_edge_rule.py`).
+
+### Bilinen sınırlılıklar
+- Özgün BCCD etiketleriyle eritrosit sayım hatası %46,6: bu sette çok sayıda eritrosit etiketsiz. Temizlenmiş TXL-PBC etiketleriyle BCCD kökenli görüntülerde hata %9,6.
+- **Eritrosit biçimleri yalnızca Chula görüntülerinde geçerli.** Çoğu sağlıklı olan PBC ve Raabin hücrelerinin %55–64'ünü anormal sınıflıyor. Bu yüzden 20'den az ölçülebilir hücre varsa biçim sınıfı gösterilmez.
+- **Modül testindeki %83,3 kısmen kısayoldu:** ilk CNN hücrenin çevresini öğrenmişti (bütün eliptositler 32 aşırı parlak görüntüde). Birleşik sistemin CNN'i yalnızca hücreyi ve ışık geçirgenliğini görür.
+- Aşırı parlak görüntülerde eritrositlerin çoğu bulunamıyor; kalite kontrolü bu görüntüleri "güvenilir değil" diye işaretler.
+- Ölçek çubuğu olmadığı için boyut yalnızca aynı görüntüdeki hücrelere göre değerlendirilir.
 
 ## Kurulum
 ```
@@ -32,6 +68,11 @@ Veri setleri lisansları gereği depoda yok; aşağıdaki kaynaklardan indirilip
   9. `09_make_preprocessed.py <set> <referans>` — Reinhard + CLAHE uygulanmış YOLO veri kopyası (renk hedefi referansın eğitim görüntülerinden)
   15. `15_wbc_prepare.py` — H3: lökosit kesitleri (Raabin, PBC; 5 ortak sınıf) 224 px'e küçültülür, fotoğraf bazlı train/val bölmesi, TestA sızıntı işareti, renk hedefleri; `--zip` ile Drive'a yüklenecek `wbc_train.zip` (yalnızca train + val)
   16. `16_wbc_evaluate.py` — H3: Colab'da eğitilen lökosit modellerini tüm test setlerinde (PBC dahil) yerelde CPU'da değerlendirir
+  17. `17_rbc_system_data.py`, 18. `18_rbc_system_train.py` — H5: eritrosit sınıflandırıcısını birleşik sistemin kendi kesitleriyle eğitir
+  19. `19_match_wbc_labels.py` — H5: TXL-PBC test görüntülerinin lökosit alt tipini özgün setlerden bulur
+  20. `20_pipeline_evaluate.py` — H5: uyarı sınırları, uçtan uca doğruluk ve süre
+  21. `21_count_edge_rule.py` — H2: kenardaki eritrositler için sayım kuralı ve sayım hatası
+- `app.py` — H5: arayüz; `src/pipeline.py` — bütün modülleri bağlayan hat; `src/report.py` — dijital yayma raporu; `tests/` — birleştirme testleri (`pytest`)
 - `src/wbc.py` — H3: lökosit veri yükleyici, EfficientNet-B0 / DenseNet-121 ince ayarı, test görüntülerine renk normalizasyonu (Reinhard, histogram eşleme), ölçütler
 - `src/detection.py` — YOLO ile sayım ve görüntü başına sayım hatası (güven eşiği doğrulama setinde seçilir)
 - `notebooks/00_colab_gpu_test.ipynb` — Colab GPU denemesi (GPU kontrolü, bölmenin Colab'da yeniden üretilmesi, kısa YOLO eğitimi); çıktısı `outputs/colab_gpu_test/` altına açılır

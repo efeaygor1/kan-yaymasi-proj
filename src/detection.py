@@ -17,6 +17,26 @@ CLASSES = ["WBC", "RBC", "Platelets"]
 CONF_GRID = np.round(np.arange(0.10, 0.80, 0.05), 2)
 IMG_EXT = {".jpg", ".jpeg", ".png"}
 
+EDGE_MIN_VISIBLE = 0.45    # chosen on the validation split, scripts/21_count_edge_rule.py
+EDGE_TOL_PX = 3            # a box this close to the image edge touches it
+
+
+def counted_rbc(boxes, shape, min_visible=EDGE_MIN_VISIBLE):
+    """Which RBC boxes (n, 4: x1, y1, x2, y2) enter the count? Returns n booleans.
+
+    Cells cut by the image edge need a rule, otherwise every thin slice counts as a whole cell.
+    Rule: a cell at the edge counts only if the shorter side of its visible part is at least
+    `min_visible` times the typical cell size of the same image (median of the uncut cells).
+    """
+    boxes = np.asarray(boxes, float).reshape(-1, 4)
+    if not len(boxes):
+        return np.zeros(0, bool)
+    h, w = shape[:2]
+    side = boxes[:, 2:] - boxes[:, :2]
+    cut = (boxes[:, :2] < EDGE_TOL_PX).any(1) | (boxes[:, 2] > w - EDGE_TOL_PX) | (boxes[:, 3] > h - EDGE_TOL_PX)
+    typical = np.median(side[~cut].max(1) if (~cut).any() else side.max(1))
+    return ~cut | (side.min(1) >= min_visible * typical)
+
 
 def list_split(source):
     """Images of a split: a folder (images/test) or a .txt list (one path per line)."""

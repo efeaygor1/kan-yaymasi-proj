@@ -1,0 +1,7 @@
+source,images,quality_ok_pct,measured_median,time_median,time_max,cells_called_abnormal_pct
+BCCD,20,100.0,5.0,0.42,0.54,59.41
+BCCD (özgün),54,100.0,4.0,0.42,0.61,60.51
+BCDD,14,100.0,4.0,0.45,0.5,59.57
+Chula,125,93.6,44.0,0.92,1.7,68.08
+PBC,50,94.0,6.0,0.41,0.53,64.04
+Raabin-WBC,44,86.36,5.0,0.39,0.47,54.97

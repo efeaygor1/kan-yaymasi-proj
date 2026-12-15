@@ -188,3 +188,55 @@ def match_points(labels, points):
         if i:
             counts[i] = counts.get(i, 0) + 1
     return [(i, counts.get(i, 0)) for i in ids]
+
+
+def _ellipse_mask(shape, box, scale=1.0):
+    """Filled ellipse inscribed in a box (x1, y1, x2, y2), optionally shrunk."""
+    x1, y1, x2, y2 = box
+    m = np.zeros(shape, np.uint8)
+    axes = (max(1, int((x2 - x1) / 2 * scale)), max(1, int((y2 - y1) / 2 * scale)))
+    cv2.ellipse(m, (int((x1 + x2) / 2), int((y1 + y2) / 2)), axes, 0, 0, 360, 1, -1)
+    return m.astype(bool)
+
+
+def segment_rbc_guided(rgb, rbc_boxes, wbc_boxes, r):
+    """Segmentation guided by the detector, used by the full system (src/pipeline.py).
+
+    segment_rbc() above works on Chula, but fails on images that look different:
+      - a big dark WBC dominates the histogram, so Otsu separates "WBC / everything else" and the
+        RBCs disappear                    -> WBC boxes are left out when Otsu is computed
+      - overlapping cells with a pale centre are cut into pieces, because the distance transform
+        has several peaks per cell        -> one watershed marker per detected RBC box
+    The landscape that the watershed floods is the distance to the nearest box centre, divided by
+    the box size (0 = centre, 1 = edge of the box), so the cut between two touching cells lies
+    between their centres even if they have different sizes.
+
+    rbc_boxes, wbc_boxes: arrays (n, 4) of x1, y1, x2, y2.  r: typical cell radius in pixels.
+    Returns the same dict as segment_rbc(); label i + 1 = rbc_boxes[i].
+    """
+    shape = rgb.shape[:2]
+    g = cv2.medianBlur(rgb[:, :, 1], 5)
+    wbc = np.zeros(shape, bool)
+    for box in wbc_boxes:
+        wbc |= _ellipse_mask(shape, box)
+    outside = g[~wbc] if (~wbc).any() else g.ravel()
+    thr, _ = cv2.threshold(outside.reshape(-1, 1), 0, 1, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    raw = ((g <= thr) & ~wbc).astype(np.uint8)
+    raw = cv2.morphologyEx(raw, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))).astype(bool)
+    cell_area = np.pi * r * r
+    filled = remove_small_holes(raw, max_size=int(HOLE_AREA_FRAC * cell_area))
+    filled = remove_small_objects(filled, max_size=int(MIN_AREA_FRAC * cell_area))
+
+    markers = np.zeros(shape, np.int32)
+    landscape = np.full(shape, np.inf, np.float32)
+    yy, xx = np.mgrid[:shape[0], :shape[1]]
+    for i, box in enumerate(rbc_boxes):
+        x1, y1, x2, y2 = box
+        markers[_ellipse_mask(shape, box, 0.3)] = i + 1
+        d = np.hypot((xx - (x1 + x2) / 2) / ((x2 - x1) / 2 + 1), (yy - (y1 + y2) / 2) / ((y2 - y1) / 2 + 1))
+        landscape = np.minimum(landscape, d)
+    # a cell may stick out of its box a little (1.25), but not more: undetected neighbours stay out
+    mask = (filled | (markers > 0)) & ~wbc & (landscape < 1.25)
+    markers[~mask] = 0
+    labels = watershed(landscape, markers, mask=mask) if len(rbc_boxes) else markers
+    return {"labels": labels, "filled": filled, "pallor": filled & ~raw, "wbc": wbc, "radius": r, "otsu": raw}

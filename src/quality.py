@@ -42,9 +42,9 @@ def check_quality(rgb, focus_thr, bright_low, bright_high):
     warnings = []
     f, b = focus_score(rgb), brightness(rgb)
     if f < focus_thr:
-        warnings.append(f"Bulanik goruntu (odak skoru {f:.0f} < {focus_thr:.0f})")
+        warnings.append(f"Bulanık görüntü (odak skoru {f:.0f} < {focus_thr:.0f})")
     if b < bright_low:
-        warnings.append(f"Cok karanlik (parlaklik {b:.1f} < {bright_low:.1f})")
+        warnings.append(f"Çok karanlık (parlaklık {b:.1f} < {bright_low:.1f})")
     if b > bright_high:
-        warnings.append(f"Cok parlak / soluk (parlaklik {b:.1f} > {bright_high:.1f})")
+        warnings.append(f"Çok parlak / soluk (parlaklık {b:.1f} > {bright_high:.1f})")
     return len(warnings) == 0, warnings
