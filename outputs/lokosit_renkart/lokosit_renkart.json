@@ -1,0 +1,30 @@
+{
+  "gpu": "Tesla T4",
+  "gpu_mem_gb": 14.6,
+  "cuda": "13.0",
+  "torch": "2.14.1+cu130",
+  "python": "3.13.18",
+  "repo_commit": "8e08f89",
+  "date": "2026-12-18",
+  "epochs": 15,
+  "batch": 64,
+  "lr": 0.001,
+  "seed": 42,
+  "lab_shift": [
+    12.0,
+    10.0,
+    10.0
+  ],
+  "lab_scale": [
+    0.8,
+    1.25
+  ],
+  "colour_aug_p": 0.8,
+  "zoom_range": [
+    0.7,
+    1.3
+  ],
+  "efficientnet_b0_renkart_train_s": 662,
+  "densenet121_renkart_train_s": 803,
+  "efficientnet_b0_renkolcek_train_s": 694
+}

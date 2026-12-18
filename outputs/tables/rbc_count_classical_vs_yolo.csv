@@ -1,0 +1,16 @@
+test_set,method,images,true_cells,error_%,total_error_%
+TXL-PBC test,klasik: Otsu + watershed,128,1721,53.43,8.19
+TXL-PBC test,klasik: çok düzeyli Otsu + watershed,128,1721,39.11,19.7
+TXL-PBC test,YOLO tespiti,128,1721,7.32,3.14
+"TXL-PBC test, kaynak BCCD",klasik: Otsu + watershed,20,398,81.55,71.86
+"TXL-PBC test, kaynak BCCD",klasik: çok düzeyli Otsu + watershed,20,398,24.51,4.27
+"TXL-PBC test, kaynak BCCD",YOLO tespiti,20,398,9.62,6.03
+"TXL-PBC test, kaynak BCDD",klasik: Otsu + watershed,14,230,33.78,34.78
+"TXL-PBC test, kaynak BCDD",klasik: çok düzeyli Otsu + watershed,14,230,65.32,67.83
+"TXL-PBC test, kaynak BCDD",YOLO tespiti,14,230,7.16,6.09
+"TXL-PBC test, kaynak PBC",klasik: Otsu + watershed,50,635,58.86,47.72
+"TXL-PBC test, kaynak PBC",klasik: çok düzeyli Otsu + watershed,50,635,29.91,12.28
+"TXL-PBC test, kaynak PBC",YOLO tespiti,50,635,5.85,3.78
+"TXL-PBC test, kaynak Raabin-WBC",klasik: Otsu + watershed,44,458,40.71,9.61
+"TXL-PBC test, kaynak Raabin-WBC",klasik: çok düzeyli Otsu + watershed,44,458,47.85,19.21
+"TXL-PBC test, kaynak Raabin-WBC",YOLO tespiti,44,458,7.98,4.37

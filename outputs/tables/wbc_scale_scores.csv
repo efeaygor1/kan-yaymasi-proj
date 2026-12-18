@@ -1,0 +1,13 @@
+model,test_set,zoom,norm,images,accuracy_%,balanced_acc_%,macro_F1_%
+efficientnet_b0,PBC (başka laboratuvar),1.0,none,10298,48.5,33.11,29.27
+efficientnet_b0,PBC (başka laboratuvar),1.0,reinhard,10298,68.18,56.91,50.44
+efficientnet_b0,PBC (başka laboratuvar),1.0,histmatch,10298,53.53,42.01,41.04
+efficientnet_b0,PBC (başka laboratuvar),1.106,none,10298,50.83,33.26,27.59
+efficientnet_b0,PBC (başka laboratuvar),1.106,reinhard,10298,65.32,53.44,48.33
+efficientnet_b0,PBC (başka laboratuvar),1.106,histmatch,10298,55.64,37.89,33.5
+densenet121,PBC (başka laboratuvar),1.0,none,10298,51.85,53.47,43.24
+densenet121,PBC (başka laboratuvar),1.0,reinhard,10298,48.93,46.27,39.9
+densenet121,PBC (başka laboratuvar),1.0,histmatch,10298,65.83,55.02,49.91
+densenet121,PBC (başka laboratuvar),1.106,none,10298,52.55,54.7,44.46
+densenet121,PBC (başka laboratuvar),1.106,reinhard,10298,57.44,55.52,53.14
+densenet121,PBC (başka laboratuvar),1.106,histmatch,10298,67.1,55.42,52.65

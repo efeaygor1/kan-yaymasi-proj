@@ -1,0 +1,7 @@
+source,warning,images,mean_error_pct,median_error_pct
+BCCD,yok,20,9.6,9.3
+BCDD,yok,14,7.2,6.0
+PBC,yok,47,6.2,0.0
+PBC,çok parlak,3,0.0,0.0
+Raabin-WBC,bulanık,6,18.0,14.3
+Raabin-WBC,yok,38,6.4,0.0

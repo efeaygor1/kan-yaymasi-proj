@@ -235,6 +235,41 @@ def train_model(model, train_loader, val_loader, epochs, out_path, device, lr=1e
     return pd.DataFrame(rows)
 
 
+# ---------------------------------------------------------------- explanation
+def cam_layer(model):
+    """Last convolutional block: its feature maps still keep the spatial layout of the cell."""
+    return model.features[-1] if hasattr(model.features, "__getitem__") and not hasattr(model.features, "norm5") \
+        else model.features
+
+
+def grad_cam(model, x, target=None):
+    """Grad-CAM (Selvaraju et al., 2017): which parts of the image raised the score of a class?
+    weight of each feature map = mean gradient of the class score over that map; heat map =
+    ReLU(weighted sum of the maps), upsampled to the input size and scaled to 0..1.
+    x: (1, 3, H, W) network input. target: class id (default: the predicted class).
+    Returns (heat map H x W, class probabilities)."""
+    feats = {}
+    layer = cam_layer(model)
+    def keep(m, i, o):  # store the maps and, on the way back, their gradient
+        feats["a"] = o
+        o.register_hook(lambda g: feats.__setitem__("g", g))
+
+    hook = layer.register_forward_hook(keep)
+    try:
+        model.eval()
+        model.zero_grad()
+        logits = model(x)
+        target = int(logits.argmax(1)) if target is None else target
+        logits[0, target].backward()
+    finally:
+        hook.remove()
+    a, g = feats["a"][0], feats["g"][0]
+    cam = torch.relu((g.mean(dim=(1, 2), keepdim=True) * a).sum(0)).detach()
+    cam = torch.nn.functional.interpolate(cam[None, None], size=x.shape[2:], mode="bilinear", align_corners=False)[0, 0]
+    cam = (cam / cam.max()).numpy() if cam.max() > 0 else cam.numpy()
+    return cam, torch.softmax(logits.detach(), 1)[0].numpy()
+
+
 # ---------------------------------------------------------------- metrics
 def scores(y_true, prob, labels_present=None):
     """Accuracy (the form's metric) + macro F1 and balanced accuracy (fairer with imbalanced

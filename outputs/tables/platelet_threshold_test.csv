@@ -1,0 +1,3 @@
+rule,threshold,images,images_with_platelets,true_cells,pred_cells,MAE,error_%,total_error_%,false_alarm_images
+H2 (ortak eşik),0.65,128,33,44,42,0.047,15.15,4.55,0
+trombosite ayrı eşik,0.65,128,33,44,42,0.047,15.15,4.55,0

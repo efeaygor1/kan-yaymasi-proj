@@ -25,6 +25,7 @@ import cv2
 import numpy as np
 from scipy import ndimage as ndi
 from skimage.feature import peak_local_max
+from skimage.filters import threshold_multiotsu
 from skimage.measure import regionprops
 from skimage.morphology import remove_small_holes, remove_small_objects
 from skimage.segmentation import watershed
@@ -58,10 +59,17 @@ def _typical_radius(mask):
     return float(np.median(peaks)) if len(peaks) else 20.0
 
 
-def foreground_mask(rgb):
-    """Steps 1-3. Returns (filled cell mask, pallor mask = filled holes)."""
+def foreground_mask(rgb, multi_otsu=False):
+    """Steps 1-3. Returns (filled cell mask, pallor mask = filled holes).
+    multi_otsu=True: three-class Otsu (nucleus | RBC | background) and the upper threshold,
+    for images where one big dark WBC would pull a two-class Otsu between "nucleus" and
+    "everything else" (the RBCs then vanish). Off by default: Chula (H4) was tuned without it.
+    Chosen on the TXL-PBC validation split (scripts/24): RBC count error 50.8 -> 35.6 %."""
     g = cv2.medianBlur(rgb[:, :, 1], 5)
-    _, raw = cv2.threshold(g, 0, 1, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+    if multi_otsu:
+        raw = (g <= threshold_multiotsu(g, classes=3)[1]).astype(np.uint8)
+    else:
+        _, raw = cv2.threshold(g, 0, 1, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
     raw = cv2.morphologyEx(raw, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
     raw = raw.astype(bool)
     # rough radius: fill ALL holes first, otherwise a ring-shaped cell (big pallor)
@@ -112,9 +120,9 @@ def split_touching(mask, r):
     return labels
 
 
-def segment_rbc(rgb):
+def segment_rbc(rgb, multi_otsu=False):
     """Full pipeline. Returns dict with the label image and intermediate masks (for figures)."""
-    filled, pallor, r = foreground_mask(rgb)
+    filled, pallor, r = foreground_mask(rgb, multi_otsu)
     rbc, wbc = remove_wbc(filled, rgb, r)
     labels = split_touching(rbc, r)
     # second size filter after the split (small fragments from watershed)

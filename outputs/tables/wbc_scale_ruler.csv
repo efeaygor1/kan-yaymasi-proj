@@ -1,0 +1,5 @@
+set,red_cells,median_diam_px,q1,q3,trusted,zoom_to_train
+raabin_train,543,47.1,44.7,49.9,True,1.0
+raabin_testA,562,48.2,45.6,50.9,True,0.977
+raabin_testB,155,19.5,14.4,51.7,False,2.415
+pbc,932,42.6,40.1,45.5,True,1.106

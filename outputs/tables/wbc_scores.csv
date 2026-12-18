@@ -15,3 +15,27 @@ densenet121,Raabin Test-B (başka kamera),histmatch,2119,86.79,62.59,71.57
 densenet121,PBC (başka laboratuvar),none,10298,51.85,53.47,43.24
 densenet121,PBC (başka laboratuvar),reinhard,10298,48.93,46.27,39.9
 densenet121,PBC (başka laboratuvar),histmatch,10298,65.83,55.02,49.91
+efficientnet_b0_renkart,Raabin TestA,none,4339,97.72,98.05,96.26
+efficientnet_b0_renkart,Raabin TestA (paylaşılan foto hariç),none,3900,98.33,98.17,96.29
+efficientnet_b0_renkart,Raabin Test-B (başka kamera),none,2119,41.29,46.57,61.16
+efficientnet_b0_renkart,Raabin Test-B (başka kamera),reinhard,2119,72.86,65.73,75.74
+efficientnet_b0_renkart,Raabin Test-B (başka kamera),histmatch,2119,45.73,34.89,50.18
+efficientnet_b0_renkart,PBC (başka laboratuvar),none,10298,68.71,67.12,65.89
+efficientnet_b0_renkart,PBC (başka laboratuvar),reinhard,10298,65.32,63.93,61.87
+efficientnet_b0_renkart,PBC (başka laboratuvar),histmatch,10298,62.22,59.88,59.3
+densenet121_renkart,Raabin TestA,none,4339,97.88,98.37,96.59
+densenet121_renkart,Raabin TestA (paylaşılan foto hariç),none,3900,98.56,98.52,96.94
+densenet121_renkart,Raabin Test-B (başka kamera),none,2119,40.96,49.2,58.28
+densenet121_renkart,Raabin Test-B (başka kamera),reinhard,2119,67.96,66.84,74.68
+densenet121_renkart,Raabin Test-B (başka kamera),histmatch,2119,68.62,55.63,69.0
+densenet121_renkart,PBC (başka laboratuvar),none,10298,61.77,64.33,56.59
+densenet121_renkart,PBC (başka laboratuvar),reinhard,10298,65.83,67.0,63.16
+densenet121_renkart,PBC (başka laboratuvar),histmatch,10298,79.27,72.27,70.43
+efficientnet_b0_renkolcek,Raabin TestA,none,4339,97.95,98.67,96.63
+efficientnet_b0_renkolcek,Raabin TestA (paylaşılan foto hariç),none,3900,98.56,98.8,96.83
+efficientnet_b0_renkolcek,Raabin Test-B (başka kamera),none,2119,54.08,67.19,73.8
+efficientnet_b0_renkolcek,Raabin Test-B (başka kamera),reinhard,2119,76.36,81.35,86.76
+efficientnet_b0_renkolcek,Raabin Test-B (başka kamera),histmatch,2119,36.9,31.09,47.02
+efficientnet_b0_renkolcek,PBC (başka laboratuvar),none,10298,54.96,48.75,44.6
+efficientnet_b0_renkolcek,PBC (başka laboratuvar),reinhard,10298,58.03,55.95,53.85
+efficientnet_b0_renkolcek,PBC (başka laboratuvar),histmatch,10298,18.24,23.62,15.21
