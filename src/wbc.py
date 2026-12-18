@@ -24,7 +24,7 @@ import torch
 import torch.nn as nn
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, recall_score
 
-from src.preprocessing import dataset_lab_stats, reinhard_normalize
+from src.preprocessing import _from_lab, _to_lab, dataset_lab_stats, reinhard_normalize
 
 # the 5 classes shared by Raabin, PBC and the ITU set (fixed order = class ids)
 CLASSES = ["neutrophil", "lymphocyte", "monocyte", "eosinophil", "basophil"]
@@ -79,16 +79,65 @@ def normalise(rgb, method, targets):
     raise ValueError(method)
 
 
+# ---------------------------------------------------------------- colour (stain) augmentation
+# Fixed a priori, NOT tuned on any test set: shift of the Lab channel means (L in [0,100],
+# a/b in about [-127,127]) and per-channel contrast factor. Wide enough that the training
+# images take colours from "pale pink" to "dark purple" stains.
+LAB_SHIFT = np.array([12.0, 10.0, 10.0])
+LAB_SCALE = (0.8, 1.25)
+COLOUR_AUG_P = 0.8  # share of training crops that get a new colour (the rest stay as they are)
+
+
+def lab_colour_jitter(rgb, rng=np.random):
+    """Random 'stain': the inverse use of Reinhard. Reinhard moves an image's Lab mean/std to
+    ONE fixed target; here every training crop is moved to a RANDOM target, so the network sees
+    many stains of the same cell and has to rely on shape and texture instead of colour.
+        lab' = (lab - mean) * scale + mean + shift      (per channel, mean = this crop's mean)"""
+    lab = _to_lab(rgb)
+    mean = lab.reshape(-1, 3).mean(axis=0)
+    scale = rng.uniform(*LAB_SCALE, size=3)
+    shift = rng.uniform(-1, 1, size=3) * LAB_SHIFT
+    lab = (lab - mean) * scale + mean + shift
+    lab[..., 0] = np.clip(lab[..., 0], 0, 100)
+    return _from_lab(lab)
+
+
+# ---------------------------------------------------------------- scale
+ZOOM_RANGE = (0.7, 1.3)  # random zoom of the scale augmentation (a priori, symmetric)
+
+
+def zoom(rgb, z):
+    """Zoom about the centre, output keeps the input size. z > 1 magnifies (centre crop, then
+    enlarge), z < 1 shrinks (reduce, then pad by mirroring the border). Different microscopes /
+    cameras show the same cell at different sizes in pixels; this changes only that."""
+    h, w = rgb.shape[:2]
+    if z >= 1:
+        ch, cw = round(h / z), round(w / z)
+        y, x = (h - ch) // 2, (w - cw) // 2
+        return cv2.resize(rgb[y:y + ch, x:x + cw], (w, h), interpolation=cv2.INTER_LINEAR)
+    sh, sw = round(h * z), round(w * z)
+    small = cv2.resize(rgb, (sw, sh), interpolation=cv2.INTER_AREA)
+    t, l = (h - sh) // 2, (w - sw) // 2
+    return cv2.copyMakeBorder(small, t, h - sh - t, l, w - sw - l, cv2.BORDER_REFLECT_101)
+
+
 # ---------------------------------------------------------------- data
 class CropSet(torch.utils.data.Dataset):
     """Single-cell crops listed in a manifest (columns: file, label).
     train=True adds the augmentations: flips and 90-degree rotations (a cell's orientation does
-    not change its type). Colour is NOT augmented here (see train_model)."""
+    not change its type). colour_aug=True (training only) also gives each crop a random stain
+    (lab_colour_jitter); without it colour is only mildly jittered (see train_model).
+    scale_aug=True (training only): random zoom in ZOOM_RANGE.
+    test_zoom: one fixed zoom for every crop of a TEST set (scale normalisation, see script 23)."""
 
-    def __init__(self, root, df, norm="none", targets=None, train=False):
+    def __init__(self, root, df, norm="none", targets=None, train=False, colour_aug=False, scale_aug=False,
+                 test_zoom=1.0):
         self.paths = [Path(root) / f for f in df.file]
         self.labels = df.label.to_numpy()
         self.norm, self.targets, self.train = norm, targets, train
+        self.colour_aug = colour_aug and train
+        self.scale_aug = scale_aug and train
+        self.test_zoom = test_zoom
 
     def __len__(self):
         return len(self.paths)
@@ -97,7 +146,13 @@ class CropSet(torch.utils.data.Dataset):
         im = read_rgb(self.paths[i])
         if im.shape[:2] != (SIZE, SIZE):
             im = cv2.resize(im, (SIZE, SIZE), interpolation=cv2.INTER_AREA)
+        if self.test_zoom != 1.0:
+            im = zoom(im, self.test_zoom)
         im = normalise(im, self.norm, self.targets)
+        if self.scale_aug:
+            im = zoom(im, np.random.uniform(*ZOOM_RANGE))
+        if self.colour_aug and np.random.rand() < COLOUR_AUG_P:
+            im = lab_colour_jitter(im)
         if self.train:
             if np.random.rand() < 0.5:
                 im = im[:, ::-1]

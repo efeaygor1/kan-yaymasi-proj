@@ -3,7 +3,7 @@
 Why here and not on Colab: scoring needs no GPU, and the test sets do not have to be uploaded.
 Colab only sees the train and validation crops, so test images cannot influence the training.
 
-Input : DATA_ROOT/models/lokosit_h3/<model>.pt   (weights/ folder of the notebook's lokosit_h3.zip)
+Input : DATA_ROOT/models/lokosit_h3/<model>.pt   (weights/ folder of lokosit_h3.zip / lokosit_renkart.zip)
         PROCESSED/wbc_224/                       (scripts/15_wbc_prepare.py)
 Output: tables/wbc_scores.csv                    every model x test set x normalisation
         tables/wbc_cross_dataset.csv             the H3 table: accuracy / macro F1, none vs normalised
@@ -24,7 +24,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src import wbc  # noqa: E402
 from src.config import DATA_ROOT, FIGURES, PROCESSED, SEED, TABLES  # noqa: E402
 
-MODELS = ["efficientnet_b0", "densenet121"]
+# H3 baselines + retrained with colour augmentation (_renkart) / colour + scale augmentation (_renkolcek)
+MODELS = ["efficientnet_b0", "densenet121", "efficientnet_b0_renkart", "densenet121_renkart",
+          "efficientnet_b0_renkolcek"]
 DATA = PROCESSED / "wbc_224"
 WEIGHTS = DATA_ROOT / "models" / "lokosit_h3"
 PANELS = [("Raabin TestA", "none"), ("Raabin Test-B (başka kamera)", "none"),
@@ -48,7 +50,7 @@ def main():
         if not w.exists():
             print(f"{w} yok, atlanıyor")
             continue
-        model = wbc.build_model(name, pretrained=False)
+        model = wbc.build_model(name.split("_ren")[0], pretrained=False)
         model.load_state_dict(torch.load(w, map_location=device))
         model.to(device)
         sc, probs = wbc.evaluate(model, DATA, manifest, targets, device, batch=64, workers=4)
