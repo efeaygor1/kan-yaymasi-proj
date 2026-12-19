@@ -1,0 +1,36 @@
+{
+ "touching": {
+  "blobs": 17,
+  "cells": 19
+ },
+ "alert": {
+  "sensitivity": 87.6,
+  "abnormal_images": 89,
+  "specificity": 75.0,
+  "other_images": 16
+ },
+ "bright": {
+  "raw": 0,
+  "stretched": 47
+ },
+ "otsu": {
+  "true": 13,
+  "classical": 1,
+  "yolo": 13
+ },
+ "edge": {
+  "true": 18,
+  "all": 22,
+  "counted": 18
+ },
+ "colour_monocyte": {
+  "raw": "bazofil",
+  "raw_prob": 89,
+  "reinhard": "monosit",
+  "reinhard_prob": 87
+ },
+ "failure_bccd": {
+  "subtype": "lenfosit",
+  "prob": 67
+ }
+}

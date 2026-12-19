@@ -1,0 +1,15 @@
+deney,adım,tek_basina_bulunan_%,kucuk_parca_goruntu_basina
+merdiven,"Sabit eşik (130, tek sayılı görüntülerde en iyisi)",36.2,345.3
+merdiven,Otsu eşikleme,59.2,61.3
+merdiven,+ Medyan filtre,58.6,16.6
+merdiven,+ Açma,59.1,12.5
+merdiven,+ Delik doldurma,81.5,11.9
+merdiven,+ Küçük parçaları silme,81.3,0.0
+merdiven,+ Lökositi çıkarma (Lab),81.3,0.0
+merdiven,+ Mesafe dönüşümü + watershed,94.8,0.0
+eksiltme,"Tam yöntem, eksik adım: Medyan filtre",93.9,4.7
+eksiltme,"Tam yöntem, eksik adım: Açma",96.5,0.0
+eksiltme,"Tam yöntem, eksik adım: Delik doldurma",68.4,0.0
+eksiltme,"Tam yöntem, eksik adım: Küçük parçaları silme",95.0,13.2
+eksiltme,"Tam yöntem, eksik adım: Lökositi çıkarma (Lab)",94.9,0.0
+eksiltme,"Tam yöntem, eksik adım: Mesafe dönüşümü + watershed",81.3,0.0
