@@ -1,0 +1,13 @@
+set,cls,images,wbc_box_rule_%,rbc_ruler_rule_%
+PBC,basophil,60,0.0,0.0
+PBC,eosinophil,60,83.3,83.3
+PBC,lymphocyte,60,10.0,83.3
+PBC,monocyte,60,11.7,10.0
+PBC,neutrophil,60,95.0,96.7
+Raabin TestA,basophil,60,96.7,95.0
+Raabin TestA,eosinophil,60,93.3,96.7
+Raabin TestA,lymphocyte,60,98.3,95.0
+Raabin TestA,monocyte,60,86.7,95.0
+Raabin TestA,neutrophil,60,98.3,100.0
+PBC,all,300,40.0,54.7
+Raabin TestA,all,300,94.7,96.3

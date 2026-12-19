@@ -10,7 +10,7 @@ eritrosit morfolojisini ölçen modüler bir sistem. Sistem tanı koymaz; uzmana
 - **H2 – Tespit ve sayım:** mAP@0,5 hedefi (≥ %85) tuttu (TXL-PBC test: %99,2); eritrosit sayım hatası hedefi (≤ %10) kenar kuralıyla tuttu (%19,6 → %7,3); lökosit %0,5, trombosit %15,2 (testte yalnızca 44 trombosit).
 - **H3 – Lökosit alt tipi:** kendi setinde doğruluk %97–98; başka laboratuvarda belirgin düşüş var.
 - **H4 – Eritrosit morfolojisi:** Chula-RBC-12'de modül testinde makro F1 %83,3; birleşik sistemde %71,4 (aşağıya bakın).
-- **H5 – Birleşik prototip:** çalışıyor; CPU'da görüntü başına en fazla 1,7 sn (hedef < 5 sn).
+- **H5 – Birleşik prototip:** çalışıyor; CPU'da görüntü başına en fazla 2,0 sn (hedef < 5 sn).
 - Sıradaki iş: doğruluğun iyileştirilmesi.
 
 ## Prototip
@@ -27,10 +27,10 @@ Eğitilmiş ağırlıklar depoda yoktur. `KanYaymasi_veri/models/` altında bekl
 ### Birleşik sistemin sonuçları
 | Ölçüm | Sonuç |
 |---|---|
-| Süre, görüntü başına (dizüstü, CPU) | ortanca 0,4–0,9 sn, en uzun 1,7 sn |
+| Süre, görüntü başına (dizüstü, CPU) | ortanca 0,2–1,0 sn, en uzun 2,0 sn |
 | Eritrosit sayım hatası, TXL-PBC test (128 görüntü) | %7,3 (kenar kuralı olmadan %19,6) |
-| Lökosit alt tipi, Raabin TestA (300 görüntü, tespit dahil) | %94,7 |
-| Lökosit alt tipi, PBC (50 görüntü, başka laboratuvar) | %32,0 |
+| Lökosit alt tipi, Raabin TestA (300 görüntü, tespit dahil) | %96,3 (eski kırpmayla %94,7) |
+| Lökosit alt tipi, PBC (50 görüntü, başka laboratuvar) | %46,0 (eski kırpmayla %32,0) |
 | Eritrosit biçimi, Chula test (makro F1 / doğruluk) | %71,4 / %82,0 |
 | Etiketli Chula hücrelerinden bulunan | %88,5 |
 | "Çoğu hücre anormal" uyarısı, Chula test | duyarlılık %77 (91 görüntü), özgüllük %94 (17 görüntü) |
@@ -38,7 +38,11 @@ Eğitilmiş ağırlıklar depoda yoktur. `KanYaymasi_veri/models/` altında bekl
 **Kenar kuralı:** Fazla sayılan eritrositlerin %96'sı, görüntü kenarında yalnızca ince bir dilimi görünen gerçek hücrelerdi. Kenardaki hücre artık
 görünen kısa kenarı tipik hücre çapının en az 0,45 katıysa sayılır. Oran doğrulama setinde seçildi (`21_count_edge_rule.py`).
 
+**Eritrosit ölçekli kırpma:** Lökosit kesiti önceden lökositin kendi kutusuna göre alınıyordu; küçük lenfosit büyütülüp eozinofile benziyordu. Pencere artık
+aynı görüntüdeki eritrositlerin ortanca boyunun 3,73 katı. Katsayı yalnızca Raabin eğitim görüntülerinden hesaplandı (`29_wbc_crop_scale.py`).
+
 ### Bilinen sınırlılıklar
+- Başka laboratuvarın (PBC) görüntülerinde bazofil ve monosit neredeyse hiç tanınmıyor.
 - Özgün BCCD etiketleriyle eritrosit sayım hatası %46,6: bu sette çok sayıda eritrosit etiketsiz. Temizlenmiş TXL-PBC etiketleriyle BCCD kökenli görüntülerde hata %9,6.
 - **Eritrosit biçimleri yalnızca Chula görüntülerinde geçerli.** Çoğu sağlıklı olan PBC ve Raabin hücrelerinin %55–64'ünü anormal sınıflıyor. Bu yüzden 20'den az ölçülebilir hücre varsa biçim sınıfı gösterilmez.
 - **Modül testindeki %83,3 kısmen kısayoldu:** ilk CNN hücrenin çevresini öğrenmişti (bütün eliptositler 32 aşırı parlak görüntüde). Birleşik sistemin CNN'i yalnızca hücreyi ve ışık geçirgenliğini görür.
@@ -72,6 +76,13 @@ Veri setleri lisansları gereği depoda yok; aşağıdaki kaynaklardan indirilip
   19. `19_match_wbc_labels.py` — H5: TXL-PBC test görüntülerinin lökosit alt tipini özgün setlerden bulur
   20. `20_pipeline_evaluate.py` — H5: uyarı sınırları, uçtan uca doğruluk ve süre
   21. `21_count_edge_rule.py` — H2: kenardaki eritrositler için sayım kuralı ve sayım hatası
+  22. `22_wbc_colour_aug_examples.py` — H3: renk artırımı örnekleri
+  23. `23_wbc_scale_ruler.py` — H3: eritrosit çapıyla setler arası ölçek farkı
+  24. `24_classical_rbc_count.py` — H2: Otsu + watershed sayımı ile YOLO karşılaştırması
+  25. `25_platelet_threshold.py` — H2: trombosit için ayrı güven eşiği denemesi
+  26. `26_quality_vs_error.py` — kalite uyarısı ile sayım hatasının ilişkisi
+  27. `27_wbc_gradcam.py`, 28. `28_wbc_gradcam_focus.py` — H3: Grad-CAM ve arka plan kısayolunun ölçümü
+  29. `29_wbc_crop_scale.py` — H3/H5: lökosit kesitinin eritrosit boyuna göre alınması
 - `app.py` — H5: arayüz; `src/pipeline.py` — bütün modülleri bağlayan hat; `src/report.py` — dijital yayma raporu; `tests/` — birleştirme testleri (`pytest`)
 - `src/wbc.py` — H3: lökosit veri yükleyici, EfficientNet-B0 / DenseNet-121 ince ayarı, test görüntülerine renk normalizasyonu (Reinhard, histogram eşleme), ölçütler
 - `src/detection.py` — YOLO ile sayım ve görüntü başına sayım hatası (güven eşiği doğrulama setinde seçilir)

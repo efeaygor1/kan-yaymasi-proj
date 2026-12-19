@@ -9,8 +9,9 @@
 
 The modules were trained on different datasets, in which the same cell has a different size in
 pixels (RBC: about 48 px in Chula, 108 px in BCCD). Joining them without care fails silently, so
-two steps bring every image to the scale a module knows:
+three steps bring every image to the scale a module knows:
   - detector  : small cells (< MIN_DET_PX at the network input) -> run again on a larger input
+  - WBC type  : the crop is as wide as 3.73 red cells of the same image, as in the training crops
   - morphology: the image is resized until its median RBC box is RBC_BOX_PX wide (as in Chula)
 Consequence: RBC size is judged relative to the other cells of the image. Without a scale bar the
 true size (um) is unknown, so "all cells of this patient are too small" cannot be seen.
@@ -39,7 +40,8 @@ WBC_MODEL = "efficientnet_b0"  # best mean macro F1 on the two foreign test sets
 
 MIN_DET_PX = 100           # RBC size at the network input; the training images have 100-160 px
 MAX_IMGSZ = 1280           # limit for the second detector pass (CPU time)
-WBC_CONTEXT = 2.13         # Raabin training crops are 575 px wide, the WBC box in them 270 px (median)
+WBC_CONTEXT_RBC = 3.73     # crop width / median RBC box in the Raabin TRAINING crops (scripts/29)
+WBC_CONTEXT = 2.13         # fallback without a red cell to measure: crop width / WBC box (575 / 270 px)
 WBC_MIN_PROB = 0.60        # below this the subtype is reported as "uncertain"
 RBC_BOX_PX = 48            # median RBC box on Chula, the scale the RBC classifiers were trained at
 RBC_DIAMETER_PX = 38       # median diameter of the segmented cell at that scale
@@ -68,6 +70,23 @@ def square_crop(rgb, box, factor):
     ys, xs = np.arange(cy - half, cy + half), np.arange(cx - half, cx + half)
     mirror = lambda i, n: (n - 1) - np.abs((n - 1) - np.mod(i, 2 * (n - 1)))  # noqa: E731
     return rgb[np.ix_(mirror(ys, h), mirror(xs, w))]
+
+
+def rbc_ruler(rbc_boxes, shape):
+    """Median box side of the whole red cells, the natural ruler of a smear (RBC size varies little).
+    Cells within 1 % of the image edge may be cut and are left out. None if fewer than 2 remain."""
+    h, w = shape[:2]
+    m = 0.01 * max(h, w)
+    b = rbc_boxes[(rbc_boxes[:, :2] > m).all(1) & (rbc_boxes[:, 2] < w - m) & (rbc_boxes[:, 3] < h - m)]
+    return float(np.median((b[:, 2:] - b[:, :2]).max(1))) if len(b) >= 2 else None
+
+
+def wbc_crop_factor(box, ruler):
+    """Factor for square_crop. The window must NOT follow the WBC's own size: that enlarges a small
+    lymphocyte until it looks as big as an eosinophil, and size is a main sign of the subtype."""
+    if ruler is None:
+        return WBC_CONTEXT
+    return WBC_CONTEXT_RBC * ruler / max(box[2] - box[0], box[3] - box[1])
 
 
 def cell_patches(im, seg, cells):
@@ -147,12 +166,13 @@ class SmearAnalyzer:
         return det
 
     @torch.no_grad()
-    def classify_wbc(self, rgb, boxes):
-        """Class probabilities (n, 5) of the WBC boxes, plus the crops as the network sees them."""
+    def classify_wbc(self, rgb, boxes, rbc_boxes):
+        """Class probabilities (n, 5) of the WBC boxes, plus the crops (before colour normalisation)."""
         if not len(boxes):
             return np.zeros((0, len(wbc_mod.CLASSES))), []
-        crops = [cv2.resize(square_crop(rgb, b, WBC_CONTEXT), (wbc_mod.SIZE, wbc_mod.SIZE), interpolation=cv2.INTER_AREA)
-                 for b in boxes]
+        ruler = rbc_ruler(rbc_boxes, rgb.shape)
+        crops = [cv2.resize(square_crop(rgb, b, wbc_crop_factor(b, ruler)), (wbc_mod.SIZE, wbc_mod.SIZE),
+                            interpolation=cv2.INTER_AREA) for b in boxes]
         norm = [wbc_mod.normalise(c, "reinhard", self.colour) for c in crops]
         x = wbc_mod.to_input(torch.from_numpy(np.stack(norm)), torch.device("cpu"))
         return torch.softmax(self.wbc(x), 1).numpy(), crops
@@ -207,7 +227,7 @@ class SmearAnalyzer:
         det = self.detect(rgb)
         boxes = {c: det.loc[det.cls == c, ["x1", "y1", "x2", "y2"]].to_numpy() for c in DET_CLASSES}
         lap("detection")
-        prob, crops = self.classify_wbc(rgb, boxes["WBC"])
+        prob, crops = self.classify_wbc(rgb, boxes["WBC"], boxes["RBC"])
         wbc = pd.DataFrame(boxes["WBC"], columns=["x1", "y1", "x2", "y2"])
         wbc["subtype"] = [wbc_mod.CLASSES[p.argmax()] if p.max() >= WBC_MIN_PROB else "uncertain" for p in prob]
         wbc["prob"] = prob.max(1) if len(prob) else []

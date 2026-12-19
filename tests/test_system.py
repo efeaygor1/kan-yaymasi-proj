@@ -8,7 +8,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.detection import counted_rbc  # noqa: E402
-from src.pipeline import box_iou, cell_patches, square_crop  # noqa: E402
+from src.pipeline import WBC_CONTEXT, WBC_CONTEXT_RBC, box_iou, cell_patches, rbc_ruler, square_crop, wbc_crop_factor  # noqa: E402
 from src.rbc_segmentation import measure_cells, segment_rbc_guided  # noqa: E402
 from src.report import findings, html_report  # noqa: E402
 
@@ -62,6 +62,18 @@ def test_square_crop_is_square_even_outside_the_image():
     assert c.shape == (120, 120, 3)
     assert np.array_equal(square_crop(im, (10, 10, 20, 20), 1.0), im[10:20, 10:20])
     assert np.array_equal(square_crop(im, (0, 0, 10, 10), 2.0), im[0:20, 0:20])     # moved inwards, not mirrored
+
+
+def test_wbc_crop_has_the_same_width_for_small_and_big_wbcs():
+    """The network must see a small lymphocyte small: the window follows the RBC size, not the WBC size."""
+    rbc = np.array([[50, 50, 90, 90], [100, 50, 140, 88], [0, 50, 12, 90]], float)     # last one is cut by the edge
+    ruler = rbc_ruler(rbc, (300, 300))
+    assert ruler == 40
+    for side in (50, 100):
+        wbc = [150, 150, 150 + side, 150 + side]
+        assert np.isclose(wbc_crop_factor(wbc, ruler) * side, WBC_CONTEXT_RBC * 40)
+    assert rbc_ruler(rbc[1:], (300, 300)) is None                                       # one whole RBC is not enough
+    assert wbc_crop_factor([0, 0, 50, 50], None) == WBC_CONTEXT                         # old rule as fallback
 
 
 def test_box_iou():
