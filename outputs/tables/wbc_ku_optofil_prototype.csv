@@ -19,7 +19,7 @@ image,cls,pred
 1604296213_050.jpg,basophil,basophil
 1604273838_092.jpg,basophil,basophil
 1604296213_095.jpg,basophil,basophil
-1604475933_041.jpg,basophil,basophil
+1604475933_041.jpg,basophil,eosinophil
 1604277097_088.jpg,basophil,basophil
 1604475933_040.jpg,basophil,basophil
 1604250022_062.jpg,basophil,basophil
@@ -41,7 +41,7 @@ image,cls,pred
 1604323402_116.jpg,basophil,basophil
 1604324092_130.jpg,basophil,basophil
 1604266390_053.jpg,basophil,basophil
-1604296213_092.jpg,basophil,eosinophil
+1604296213_092.jpg,basophil,basophil
 1604296213_034.jpg,basophil,basophil
 1604479277_038.jpg,basophil,basophil
 1604197608_104.jpg,basophil,basophil
@@ -50,7 +50,7 @@ image,cls,pred
 1604293815_198.jpg,eosinophil,eosinophil
 1604277097_020.jpg,eosinophil,eosinophil
 1604323402_084.jpg,eosinophil,neutrophil
-1604260590_051.jpg,eosinophil,neutrophil
+1604260590_051.jpg,eosinophil,eosinophil
 1604365190_031.jpg,eosinophil,eosinophil
 1604363663_048.jpg,eosinophil,neutrophil
 1604296213_117.jpg,eosinophil,basophil
@@ -81,7 +81,7 @@ image,cls,pred
 1604467232_075.jpg,eosinophil,neutrophil
 1604333706_061.jpg,eosinophil,neutrophil
 1604333706_015.jpg,eosinophil,eosinophil
-1604365190_068.jpg,eosinophil,neutrophil
+1604365190_068.jpg,eosinophil,eosinophil
 1604333706_081.jpg,eosinophil,eosinophil
 1604333706_127.jpg,eosinophil,eosinophil
 1604197608_045.jpg,eosinophil,eosinophil
@@ -93,8 +93,8 @@ image,cls,pred
 1604313512_045.jpg,eosinophil,eosinophil
 1604247914_109.jpg,eosinophil,eosinophil
 1604333706_116.jpg,eosinophil,neutrophil
-1604333706_004.jpg,eosinophil,eosinophil
-1604260590_113.jpg,eosinophil,neutrophil
+1604333706_004.jpg,eosinophil,neutrophil
+1604260590_113.jpg,eosinophil,eosinophil
 1604376510_119.jpg,eosinophil,eosinophil
 1604313512_112.jpg,eosinophil,eosinophil
 1604277097_056.jpg,eosinophil,eosinophil
@@ -146,7 +146,7 @@ image,cls,pred
 1604253640_103.jpg,lymphocyte,basophil
 1604276254_096.jpg,lymphocyte,monocyte
 1604253483_065.jpg,lymphocyte,monocyte
-1604333477_143.jpg,lymphocyte,lymphocyte
+1604333477_143.jpg,lymphocyte,monocyte
 1604277097_014.jpg,lymphocyte,lymphocyte
 1604360003_109.jpg,lymphocyte,lymphocyte
 1604256915_033.jpg,lymphocyte,lymphocyte
@@ -160,8 +160,8 @@ image,cls,pred
 1604323433_066.jpg,lymphocyte,lymphocyte
 1604253483_077.jpg,lymphocyte,eosinophil
 1604275821_053.jpg,lymphocyte,lymphocyte
-1604373003_082.jpg,lymphocyte,eosinophil
-1604296213_104.jpg,lymphocyte,lymphocyte
+1604373003_082.jpg,lymphocyte,lymphocyte
+1604296213_104.jpg,lymphocyte,monocyte
 1604313512_031.jpg,lymphocyte,basophil
 1604250022_048.jpg,lymphocyte,lymphocyte
 1604247914_036.jpg,lymphocyte,lymphocyte
@@ -183,7 +183,7 @@ image,cls,pred
 1604323402_114.jpg,monocyte,monocyte
 1604253648_018.jpg,monocyte,monocyte
 1604293815_182.jpg,monocyte,monocyte
-1604266390_055.jpg,monocyte,basophil
+1604266390_055.jpg,monocyte,monocyte
 1604330650_062.jpg,monocyte,basophil
 1604365190_023.jpg,monocyte,monocyte
 1604275821_041.jpg,monocyte,monocyte

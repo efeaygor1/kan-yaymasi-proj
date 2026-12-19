@@ -1,0 +1,3 @@
+model,val mAP50,AP50 WBC,AP50 RBC,AP50 Platelets,epochs,train_s
+plt_n,0.976,0.989,0.986,0.953,100,2257
+plt_s,0.977,0.989,0.985,0.956,71,1960

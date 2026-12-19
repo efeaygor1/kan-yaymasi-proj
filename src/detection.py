@@ -18,7 +18,7 @@ CONF_GRID = np.round(np.arange(0.10, 0.80, 0.05), 2)
 IMG_EXT = {".jpg", ".jpeg", ".png"}
 
 EDGE_MIN_VISIBLE = 0.45    # chosen on the validation split, scripts/21_count_edge_rule.py
-PLT_MIN_VISIBLE = 0.55     # same for platelets, scripts/30_platelet_edge_rule.py
+PLT_MIN_VISIBLE = 0.50     # same for platelets, scripts/30_platelet_edge_rule.py
 EDGE_TOL_PX = 3            # a box this close to the image edge touches it
 
 

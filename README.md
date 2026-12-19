@@ -7,11 +7,10 @@ eritrosit morfolojisini ölçen modüler bir sistem. Sistem tanı koymaz; uzmana
 
 ## Durum
 - **H1 – Veri hazırlama + ön işleme hattı:** tamamlandı (keşifsel analiz, ön işleme karşılaştırma deneyi, kalite kontrolü, BCCD → YOLO).
-- **H2 – Tespit ve sayım:** mAP@0,5 hedefi (≥ %85) tuttu (TXL-PBC test: %99,2); eritrosit sayım hatası hedefi (≤ %10) kenar kuralıyla tuttu (%19,6 → %7,3); lökosit %0,5, trombosit %15,2 (testte yalnızca 44 trombosit).
+- **H2 – Tespit ve sayım:** mAP@0,5 hedefi (≥ %85) tuttu (TXL-PBC test: %98,5); sayım hatası hedefi (≤ %10) üç hücre türünde de tuttu: eritrosit %19,6 → %6,5, trombosit %15,2 → %6,1 (testte yalnızca 44 trombosit), lökosit %0,5.
 - **H3 – Lökosit alt tipi:** kendi setinde doğruluk %97–98; başka laboratuvarda düşüş var. Türkiye'den KU-Optofil setinde (4.898 görüntü) renk artırımlı DenseNet-121: normalizasyonsuz doğruluk %94,1 / makro F1 %69,4, Reinhard ile %95,2 / %75,3.
-- **H4 – Eritrosit morfolojisi:** Chula-RBC-12'de modül testinde makro F1 %83,3; birleşik sistemde %71,4 (aşağıya bakın).
-- **H5 – Birleşik prototip:** çalışıyor; CPU'da görüntü başına en fazla 2,0 sn (hedef < 5 sn).
-- Sıradaki iş: doğruluğun iyileştirilmesi.
+- **H4 – Eritrosit morfolojisi:** Chula-RBC-12'de modül testinde makro F1 %83,3; birleşik sistemde %80,4 (önceki sürüm %71,4; hedef ≥ %80, tek eğitim ve tek test bölmesi).
+- **H5 – Birleşik prototip:** çalışıyor; CPU'da görüntü başına en fazla 1,8 sn (hedef < 5 sn).
 
 ## Prototip
 ```
@@ -21,23 +20,28 @@ Görüntü yüklenir; kalite kontrolü, sayım, lökosit alt tipi, eritrosit öl
 
 ![Örnek çıktı](outputs/figures/pipeline_example.png)
 
-Eğitilmiş ağırlıklar depoda yoktur. `KanYaymasi_veri/models/` altında beklenenler: `yolo_hafta3/plt_s.pt`, `lokosit_h3/densenet121_renkart.pt`
+Eğitilmiş ağırlıklar depoda yoktur. `KanYaymasi_veri/models/` altında beklenenler: `yolo_hafta3/plt_n.pt`, `lokosit_h3/densenet121_renkart.pt`
 (not defterleri 03 ve 02), `rbc_system_resnet18.pt`, `rbc_system_rf.joblib` (betik 18). Ayrıca `processed/wbc_224/colour_targets.npz` (betik 15) gerekir.
 
 ### Birleşik sistemin sonuçları
 | Ölçüm | Sonuç |
 |---|---|
-| Süre, görüntü başına (dizüstü, CPU) | ortanca 0,2–1,0 sn, en uzun 2,0 sn |
-| Eritrosit sayım hatası, TXL-PBC test (128 görüntü) | %7,3 (kenar kuralı olmadan %19,6) |
-| Lökosit alt tipi, Raabin TestA (300 görüntü, tespit dahil) | %96,3 (eski kırpmayla %94,7) |
-| Lökosit alt tipi, PBC (50 görüntü, başka laboratuvar) | %46,0 (eski kırpmayla %32,0) |
-| Lökosit alt tipi, KU-Optofil (286 görüntü, sınıf başına en çok 60, tespit dahil) | **%79,0** (önceki prototiple %31,1) |
-| Eritrosit biçimi, Chula test (makro F1 / doğruluk) | %71,4 / %82,0 |
-| Etiketli Chula hücrelerinden bulunan | %88,5 |
-| "Çoğu hücre anormal" uyarısı, Chula test | duyarlılık %77 (91 görüntü), özgüllük %94 (17 görüntü) |
+| Süre, görüntü başına (dizüstü, CPU) | ortanca 0,2–0,9 sn, en uzun 1,8 sn |
+| Sayım hatası, TXL-PBC test (128 görüntü) | eritrosit %6,5, trombosit %6,1, lökosit %0,5 |
+| Lökosit alt tipi, Raabin TestA (300 görüntü, tespit dahil) | %97,7 (önceki sürüm %96,3) |
+| Lökosit alt tipi, PBC (50 görüntü, başka laboratuvar) | %64,0 (önceki sürüm %46,0) |
+| Lökosit alt tipi, KU-Optofil (286 görüntü, sınıf başına en çok 60, tespit dahil) | %79,7 (önceki sürüm %31,1) |
+| Eritrosit biçimi, Chula test (makro F1 / doğruluk) | %80,4 / %85,7 (önceki sürüm %71,4 / %82,0) |
+| Etiketli Chula hücrelerinden bulunan | %93,3 (önceki sürüm %88,5) |
+| "Çoğu hücre anormal" uyarısı, Chula test | duyarlılık %88 (89 görüntü), özgüllük %75 (16 görüntü) |
 
-KU-Optofil satırı güncel prototiple ölçüldü (YOLO11s + renk artırımlı DenseNet-121). Diğer satırlar önceki sürümden (YOLO11n + EfficientNet-B0);
-güncel sürümle henüz yeniden ölçülmedi.
+Güncel prototip: YOLO11n (`plt_n`) + renk artırımlı DenseNet-121 + hibrit eritrosit sınıflandırıcısı. Lökosit modeli seçilirken dış test setlerinin (PBC, Raabin Test-B)
+sonuçlarına bakıldı; KU-Optofil hiçbir ayarda kullanılmadı. Eritrosit test katı bu sürümde iki kez ölçüldü (bırakılan tespit modeliyle %79,5, seçilenle %80,4).
+
+**Tespit modelinin seçimi:** Trombositli görüntüler eğitimde üç kez gösterilerek iki yeni YOLO eğitildi. Sayım hatası en düşük olan büyük model (`plt_s`),
+eğitimde hiç görmediği Chula görüntülerinde etiketli hücrelerin yalnızca %79'unu buldu (eski model %93, `plt_n` %94). Bu yüzden `plt_n` seçildi (`32_detector_compare.py`).
+
+**Aşırı parlak görüntüler:** Kalite kontrolü görüntüyü aşırı parlak bulursa tespit, kontrastı gerilmiş kopya üzerinde yapılır. Chula doğrulama katında bu görüntülerdeki hücrelerin %92'si bulunuyor.
 
 **Kenar kuralı:** Fazla sayılan eritrositlerin %96'sı, görüntü kenarında yalnızca ince bir dilimi görünen gerçek hücrelerdi. Kenardaki hücre artık
 görünen kısa kenarı tipik hücre çapının en az 0,45 katıysa sayılır. Oran doğrulama setinde seçildi (`21_count_edge_rule.py`).
@@ -46,12 +50,12 @@ görünen kısa kenarı tipik hücre çapının en az 0,45 katıysa sayılır. O
 aynı görüntüdeki eritrositlerin ortanca boyunun 3,73 katı. Katsayı yalnızca Raabin eğitim görüntülerinden hesaplandı (`29_wbc_crop_scale.py`).
 
 ### Bilinen sınırlılıklar
-- Önceki prototip, PBC görüntülerinde bazofil ve monositi neredeyse hiç tanımıyordu; güncel sürüm PBC'de henüz ölçülmedi.
-- KU-Optofil'de en zayıf sınıf eozinofil: fotoğrafın tamamı verildiğinde %80'i nötrofil sanılıyor (Reinhard), prototipte 60 eozinofilin 37'si doğru. Nötrofil çoğunlukta olduğu için doğruluk tek başına yanıltıcı, makro F1 ile birlikte okunmalı.
-- Özgün BCCD etiketleriyle eritrosit sayım hatası %46,6: bu sette çok sayıda eritrosit etiketsiz. Temizlenmiş TXL-PBC etiketleriyle BCCD kökenli görüntülerde hata %9,6.
-- **Eritrosit biçimleri yalnızca Chula görüntülerinde geçerli.** Çoğu sağlıklı olan PBC ve Raabin hücrelerinin %55–64'ünü anormal sınıflıyor. Bu yüzden 20'den az ölçülebilir hücre varsa biçim sınıfı gösterilmez.
-- **Modül testindeki %83,3 kısmen kısayoldu:** ilk CNN hücrenin çevresini öğrenmişti (bütün eliptositler 32 aşırı parlak görüntüde). Birleşik sistemin CNN'i yalnızca hücreyi ve ışık geçirgenliğini görür.
-- Aşırı parlak görüntülerde eritrositlerin çoğu bulunamıyor; kalite kontrolü bu görüntüleri "güvenilir değil" diye işaretler.
+- Trombosit: yeni model, trombositsiz 95 test görüntüsünün 3'ünde yanlış alarm veriyor (önceki model 0). Yüzde hata yalnızca trombositli 33 görüntüden hesaplanır; bütün görüntülerde ortalama sapma 0,031'den 0,062'ye çıktı.
+- PBC'de monosit hâlâ zayıf (12 görüntünün 2'si doğru, 9'u bazofil sanılıyor). Renk artırımlı DenseNet, Raabin Test-B'de (başka kamera) ilk EfficientNet'in biraz gerisinde.
+- KU-Optofil'de en zayıf sınıf eozinofil: fotoğrafın tamamı verildiğinde %80'i nötrofil sanılıyor (Reinhard), prototipte 60 eozinofilin 39'u doğru. Nötrofil çoğunlukta olduğu için doğruluk tek başına yanıltıcı, makro F1 ile birlikte okunmalı.
+- Özgün BCCD etiketleriyle eritrosit sayım hatası %46,6 (ilk tespit modeliyle): bu sette çok sayıda eritrosit etiketsiz. Temizlenmiş TXL-PBC etiketleriyle BCCD kökenli görüntülerde hata %9,6.
+- **Eritrosit biçimleri yalnızca Chula görüntülerinde geçerli.** Çoğu sağlıklı olan PBC ve Raabin hücrelerinin %59–61'ini anormal sınıflıyor. Bu yüzden 20'den az ölçülebilir hücre varsa biçim sınıfı gösterilmez.
+- **Modül testindeki %83,3 kısmen kısayoldu:** ilk CNN hücrenin çevresini öğrenmişti (bütün eliptositler 32 aşırı parlak görüntüde). Birleşik sistemin CNN'i yalnızca hücreyi ve ışık geçirgenliğini görür. Boya koyuluğu değiştirildiğinde de eliptositleri tanıyor (%91 → %94; `33_elliptocyte_shortcut.py`).
 - Ölçek çubuğu olmadığı için boyut yalnızca aynı görüntüdeki hücrelere göre değerlendirilir.
 
 ## Kurulum
@@ -88,13 +92,17 @@ Veri setleri lisansları gereği depoda yok; aşağıdaki kaynaklardan indirilip
   26. `26_quality_vs_error.py` — kalite uyarısı ile sayım hatasının ilişkisi
   27. `27_wbc_gradcam.py`, 28. `28_wbc_gradcam_focus.py` — H3: Grad-CAM ve arka plan kısayolunun ölçümü
   29. `29_wbc_crop_scale.py` — H3/H5: lökosit kesitinin eritrosit boyuna göre alınması
+  30. `30_platelet_edge_rule.py` — H2: kenardaki trombositler için sayım kuralı
   31. `31_wbc_ku_optofil.py` — H3/H5: Türkiye'den KU-Optofil setinde (hasta bazlı test bölümü) veri setleri arası test; `--prototype` yalnızca prototipi ölçer
+  32. `32_detector_compare.py` — H2: üç tespit modelinin sayım hatası ve başka laboratuvara genellemesi
+  33. `33_elliptocyte_shortcut.py` — H4: CNN eliptositi biçiminden mi, görüntünün solukluğundan mı tanıyor?
 - `app.py` — H5: arayüz; `src/pipeline.py` — bütün modülleri bağlayan hat; `src/report.py` — dijital yayma raporu; `tests/` — birleştirme testleri (`pytest`)
 - `src/wbc.py` — H3: lökosit veri yükleyici, EfficientNet-B0 / DenseNet-121 ince ayarı, test görüntülerine renk normalizasyonu (Reinhard, histogram eşleme), ölçütler
 - `src/detection.py` — YOLO ile sayım ve görüntü başına sayım hatası (güven eşiği doğrulama setinde seçilir)
 - `notebooks/00_colab_gpu_test.ipynb` — Colab GPU denemesi (GPU kontrolü, bölmenin Colab'da yeniden üretilmesi, kısa YOLO eğitimi); çıktısı `outputs/colab_gpu_test/` altına açılır
 - `notebooks/01_yolo_tespit.ipynb` — Hafta 3: dört YOLO11n eğitimi (BCCD / TXL-PBC × ham / ön işlemeli), test setlerinde mAP@0,5 ve sayım hatası; çıktısı `outputs/yolo_hafta3/` altına açılır
 - `notebooks/02_lokosit_siniflandirma.ipynb` — H3: Drive'a yüklenen `wbc_train.zip` ile EfficientNet-B0 ve DenseNet-121 eğitimi; testlerin tamamı yerelde `16_wbc_evaluate.py` ile; çıktısı `outputs/lokosit_h3/` altına açılır
+- `notebooks/03_yolo_trombosit.ipynb` — H2: trombositli görüntüleri çoğaltarak YOLO11n / YOLO11s eğitimi; çıktısı `outputs/yolo_trombosit/` altına açılır
 - `outputs/tables`, `outputs/figures` — tüm deney sonuçları
 
 ## Veri setleri ve lisanslar

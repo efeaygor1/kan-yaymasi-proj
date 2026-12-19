@@ -1,0 +1,4 @@
+model,conf,mean_error_%,WBC_error_%,RBC_error_%,Platelets_error_%,WBC_MAE,RBC_MAE,Platelets_MAE,platelet_false_alarm_images,platelet_free_images,mAP50_%
+txl_ham,0.65,6.73,0.52,7.55,12.12,0.016,1.055,0.031,0,95,99.2
+plt_n,0.7,4.36,0.52,6.5,6.06,0.016,0.914,0.062,3,95,98.5
+plt_s,0.4,4.03,2.08,6.98,3.03,0.031,1.016,0.039,3,95,99.1

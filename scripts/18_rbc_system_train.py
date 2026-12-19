@@ -1,9 +1,14 @@
 """H5 step 1b: train the RBC classifier of the full system (Random Forest + ResNet-18 + hybrid weight).
 
-Same image-level folds and training recipe as H4 (scripts/11, 13, 14): train = folds 2,3,4,
+Same image-level folds as H4 (scripts/11, 13, 14): train = folds 2,3,4,
 validation = fold 1 (best epoch and hybrid weight), test = fold 0 (only reported).
 Two things differ: the cells come from the full system (scripts/17), and the CNN sees the light
 transmission of the cell alone instead of a colour crop (see cell_patches in src/pipeline.py).
+Training recipe (compared on the VALIDATION fold only, CNN alone, macro F1):
+  crops at native resolution, 80 px instead of 96 -> 64 px                              69.2 -> 73.2
+  24 epochs, milder class weights (square root), label smoothing, averaged weights      73.2 -> 79.0
+  averaged weights (EMA): the saved network is a running mean of the weights of the last ~100 steps.
+  Single epochs jump between 45 and 79 %, the mean is stable.
 Augmentation: flips, 90-degree rotations, and value ** k with k in 0.8 .. 1.25. By Beer-Lambert's law
 the power k scales the amount of stain, so this imitates weaker and stronger staining.
 
@@ -20,6 +25,7 @@ import pandas as pd
 import torch
 import torch.nn as nn
 from sklearn.metrics import accuracy_score, f1_score
+from torch.optim.swa_utils import AveragedModel, get_ema_multi_avg_fn
 from torchvision.models import ResNet18_Weights, resnet18
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -29,7 +35,8 @@ from src.datasets import CHULA_CLASSES  # noqa: E402
 from src.pipeline import patches_to_input  # noqa: E402
 
 rf_mod = __import__("11_rbc_classify_rf")
-EPOCHS, BATCH, LR = 12, 128, 1e-3
+EPOCHS, BATCH, LR = 24, 128, 1e-3
+EMA_DECAY = 0.99
 
 
 def augment(x):
@@ -65,10 +72,12 @@ def main():
     model = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)
     model.fc = nn.Linear(model.fc.in_features, n_cls)
     counts = np.bincount(y[tr], minlength=n_cls)
-    loss_fn = nn.CrossEntropyLoss(weight=torch.tensor(tr.sum() / (n_cls * np.maximum(counts, 1)), dtype=torch.float32))
+    weight = np.sqrt(tr.sum() / (n_cls * np.maximum(counts, 1)))      # rare classes count more, but not fully
+    loss_fn = nn.CrossEntropyLoss(weight=torch.tensor(weight, dtype=torch.float32), label_smoothing=0.05)
     opt = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=1e-4)
     xtr, ytr = x[tr], torch.from_numpy(y[tr]).long()
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=LR, total_steps=EPOCHS * int(np.ceil(len(ytr) / BATCH)))
+    ema = AveragedModel(model, multi_avg_fn=get_ema_multi_avg_fn(EMA_DECAY), use_buffers=True)
     path, best, log = DATA_ROOT / "models" / "rbc_system_resnet18.pt", -1.0, []
     for ep in range(1, EPOCHS + 1):
         t0, tot = time.perf_counter(), 0.0
@@ -76,14 +85,15 @@ def main():
         for idx in torch.randperm(len(ytr)).split(BATCH):
             loss = loss_fn(model(patches_to_input(augment(xtr[idx]))), ytr[idx])
             opt.zero_grad(); loss.backward(); opt.step(); sched.step()
+            ema.update_parameters(model)
             tot += loss.item() * len(idx)
-        f1 = f1_score(y[va], predict(model, x[va]).argmax(1), average="macro")
+        f1 = f1_score(y[va], predict(ema.module, x[va]).argmax(1), average="macro")
         log.append({"epoch": ep, "train_loss": round(tot / len(ytr), 4), "val_macro_F1": round(100 * f1, 2),
                     "sec": round(time.perf_counter() - t0)})
         print(log[-1], flush=True)
         if f1 > best:
             best = f1
-            torch.save(model.state_dict(), path)
+            torch.save(ema.module.state_dict(), path)
     pd.DataFrame(log).to_csv(TABLES / "rbc_system_log.csv", index=False)
     model.load_state_dict(torch.load(path))
 
@@ -92,6 +102,8 @@ def main():
     w = float(ws[int(np.argmax([f1_score(y[va], (w * cnn_va + (1 - w) * rf_va).argmax(1), average="macro") for w in ws]))])
     joblib.dump({"model": rf, "features": rf_mod.FEATURES, "w": w}, DATA_ROOT / "models" / "rbc_system_rf.joblib", compress=3)
 
+    np.savez_compressed(TABLES / "rbc_system_probs.npz", test=w * cnn_te + (1 - w) * rf_te, cnn_val=cnn_va, rf_val=rf_va)
+    print("validation macro F1 of the hybrid:", round(100 * f1_score(y[va], (w * cnn_va + (1 - w) * rf_va).argmax(1), average="macro"), 2))
     preds = {"RF": rf_te.argmax(1), "CNN": cnn_te.argmax(1), f"Hibrit (w={w})": (w * cnn_te + (1 - w) * rf_te).argmax(1)}
     comp = pd.DataFrame([{"yöntem": k, "test_macro_F1": round(100 * f1_score(y[te], p, average="macro"), 1),
                           "test_accuracy": round(100 * accuracy_score(y[te], p), 1)} for k, p in preds.items()])

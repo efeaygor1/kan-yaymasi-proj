@@ -1,0 +1,4 @@
+model,conf,cells,found_%,found_normal_images_%,found_bright_images_%,val_count_error_%
+txl_ham,0.65,4380,93.4,93.6,89.3,7.95
+plt_n,0.7,4380,94.4,94.5,92.2,5.44
+plt_s,0.4,4380,78.9,80.7,43.4,5.39

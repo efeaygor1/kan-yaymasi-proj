@@ -1,0 +1,15 @@
+{
+  "gpu": "Tesla T4",
+  "gpu_mem_gb": 14.6,
+  "cuda": "13.0",
+  "torch": "2.14.1+cu130",
+  "python": "3.13.18",
+  "repo_commit": "685e0c0",
+  "bccd_commit": "d272fb1",
+  "txlpbc_commit": "fd9aadd",
+  "bccd_yolo_split_same_as_local": true,
+  "txlpbc_split_same_as_local": true,
+  "platelet_repeat": 3,
+  "ultralytics": "8.4.249",
+  "date": "2026-12-19"
+}

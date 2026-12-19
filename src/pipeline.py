@@ -1,7 +1,7 @@
 """The whole system: one blood smear image in, one result dictionary out (H5).
 
   quality check        focus + brightness                          src/quality.py          classical
-  detection, counting  YOLO11s: WBC / RBC / platelet               (trained on TXL-PBC)    deep learning
+  detection, counting  YOLO11n: WBC / RBC / platelet               (trained on TXL-PBC)    deep learning
    |- each WBC box     crop -> Reinhard -> DenseNet-121            src/wbc.py              both
    |- all RBC boxes    Otsu + guided watershed -> measurements     src/rbc_segmentation.py classical
    |                   -> Random Forest + ResNet-18 (hybrid)                               both
@@ -36,9 +36,9 @@ from src.quality import check_quality, focus_score, brightness
 from src.rbc_segmentation import measure_cells, segment_rbc_guided
 
 MODELS = DATA_ROOT / "models"
-# YOLO11s on TXL-PBC, images with platelets shown 3 times (notebook 03). Chosen with its confidence
-# threshold on the validation split by the lowest count error (scripts/32).
-DETECTOR, DETECTOR_CONF = "plt_s", 0.40
+# YOLO11n on TXL-PBC, images with platelets shown 3 times (notebook 03). Model and confidence threshold
+# chosen on validation data (scripts/32). The bigger plt_s counts better there but fails on other laboratories.
+DETECTOR, DETECTOR_CONF = "plt_n", 0.70
 # Trained with random stain colours (notebook 02). Best on the foreign sets PBC and, as an independent check,
 # KU-Optofil (scripts/31); a little worse than the first EfficientNet-B0 on Raabin Test-B (other camera).
 WBC_MODEL = "densenet121_renkart"
@@ -51,7 +51,8 @@ WBC_MIN_PROB = 0.60        # below this the subtype is reported as "uncertain"
 RBC_BOX_PX = 48            # median RBC box on Chula, the scale the RBC classifiers were trained at
 RBC_DIAMETER_PX = 38       # median diameter of the segmented cell at that scale
 CROP_WIN, CROP_OUT = 80, 80  # no down-scaling: the cell keeps its 48 px, fine edges (burr) stay visible
-MIN_BOX_IOU = 0.75         # segment and detector box must agree, otherwise the outline is not trusted
+MIN_BOX_IOU = 0.72         # segment and detector box must agree, otherwise the outline is not trusted. Detector-specific:
+                           # plt_n draws ~4 % wider boxes than txl_ham (0.75); 0.72 drops the same 35 % (Chula folds 1-4)
 
 
 def box_iou(a, b):
