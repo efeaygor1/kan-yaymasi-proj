@@ -1,0 +1,16 @@
+model,test_set,norm,images,accuracy_%,balanced_acc_%,macro_F1_%
+efficientnet_b0,KU-Optofil (Türkiye),none,4898,75.4,30.92,32.32
+efficientnet_b0,KU-Optofil (Türkiye),reinhard,4898,74.7,41.78,39.77
+efficientnet_b0,KU-Optofil (Türkiye),histmatch,4898,32.75,34.74,23.87
+densenet121,KU-Optofil (Türkiye),none,4898,90.71,57.58,52.28
+densenet121,KU-Optofil (Türkiye),reinhard,4898,92.67,57.43,62.17
+densenet121,KU-Optofil (Türkiye),histmatch,4898,88.3,48.28,48.86
+efficientnet_b0_renkart,KU-Optofil (Türkiye),none,4898,61.7,50.45,39.36
+efficientnet_b0_renkart,KU-Optofil (Türkiye),reinhard,4898,84.69,61.06,51.79
+efficientnet_b0_renkart,KU-Optofil (Türkiye),histmatch,4898,70.5,56.01,47.03
+densenet121_renkart,KU-Optofil (Türkiye),none,4898,94.1,71.52,69.38
+densenet121_renkart,KU-Optofil (Türkiye),reinhard,4898,95.24,74.45,75.25
+densenet121_renkart,KU-Optofil (Türkiye),histmatch,4898,94.06,71.88,70.82
+efficientnet_b0_renkolcek,KU-Optofil (Türkiye),none,4898,61.51,51.52,32.07
+efficientnet_b0_renkolcek,KU-Optofil (Türkiye),reinhard,4898,49.43,56.27,32.55
+efficientnet_b0_renkolcek,KU-Optofil (Türkiye),histmatch,4898,5.0,22.69,4.66

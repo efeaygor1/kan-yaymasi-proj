@@ -18,6 +18,7 @@ CONF_GRID = np.round(np.arange(0.10, 0.80, 0.05), 2)
 IMG_EXT = {".jpg", ".jpeg", ".png"}
 
 EDGE_MIN_VISIBLE = 0.45    # chosen on the validation split, scripts/21_count_edge_rule.py
+PLT_MIN_VISIBLE = 0.55     # same for platelets, scripts/30_platelet_edge_rule.py
 EDGE_TOL_PX = 3            # a box this close to the image edge touches it
 
 
@@ -36,6 +37,16 @@ def counted_rbc(boxes, shape, min_visible=EDGE_MIN_VISIBLE):
     cut = (boxes[:, :2] < EDGE_TOL_PX).any(1) | (boxes[:, 2] > w - EDGE_TOL_PX) | (boxes[:, 3] > h - EDGE_TOL_PX)
     typical = np.median(side[~cut].max(1) if (~cut).any() else side.max(1))
     return ~cut | (side.min(1) >= min_visible * typical)
+
+
+def counted_platelets(boxes, shape, min_visible=PLT_MIN_VISIBLE):
+    """The same idea for platelets. Their sizes differ too much for a "typical size", but a platelet is
+    roughly round, so its own box tells how much is visible: shorter side / longer side."""
+    boxes = np.asarray(boxes, float).reshape(-1, 4)
+    h, w = shape[:2]
+    side = boxes[:, 2:] - boxes[:, :2]
+    cut = (boxes[:, :2] < EDGE_TOL_PX).any(1) | (boxes[:, 2] > w - EDGE_TOL_PX) | (boxes[:, 3] > h - EDGE_TOL_PX)
+    return ~cut | (side.min(1) >= min_visible * side.max(1))
 
 
 def list_split(source):

@@ -7,8 +7,9 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.detection import counted_rbc  # noqa: E402
+from src.detection import counted_platelets, counted_rbc  # noqa: E402
 from src.pipeline import WBC_CONTEXT, WBC_CONTEXT_RBC, box_iou, cell_patches, rbc_ruler, square_crop, wbc_crop_factor  # noqa: E402
+from src.preprocessing import stretch_contrast  # noqa: E402
 from src.rbc_segmentation import measure_cells, segment_rbc_guided  # noqa: E402
 from src.report import findings, html_report  # noqa: E402
 
@@ -51,8 +52,8 @@ def test_patch_shows_only_its_own_cell_and_ignores_stain_colour():
         seg = segment_rbc_guided(im, boxes, np.zeros((0, 4)), r=19)
         cells = pd.DataFrame(measure_cells(seg["labels"], seg["pallor"], im, ~seg["filled"]))
         out.append(cell_patches(im, seg, cells))
-    assert out[0][0, 32, 60] == 1.0            # neighbour on the right is blanked
-    assert out[0][0, 32, 32] < 0.8
+    assert out[0][0, 40, 70] == 1.0            # neighbour on the right is blanked
+    assert out[0][0, 40, 40] < 0.8
     assert np.array_equal(out[0], out[1])
 
 
@@ -87,6 +88,19 @@ def test_thin_slices_at_the_edge_are_not_counted():
     boxes = np.array([whole, whole, whole, half, slice_, small_inside], float)
     assert counted_rbc(boxes, (200, 200)).tolist() == [True, True, True, True, False, True]
     assert counted_rbc(np.zeros((0, 4)), (200, 200)).tolist() == []
+
+
+def test_cut_platelets_are_not_counted():
+    boxes = np.array([[50, 50, 70, 72], [80, 0, 110, 10], [0, 50, 18, 72], [100, 100, 130, 110]], float)
+    assert counted_platelets(boxes, (200, 200)).tolist() == [True, False, True, True]
+    assert counted_platelets(np.zeros((0, 4)), (200, 200)).tolist() == []
+
+
+def test_contrast_stretch_widens_a_pale_image():
+    pale = np.linspace(200, 240, 100 * 100 * 3).reshape(100, 100, 3).astype(np.uint8)
+    out = stretch_contrast(pale)
+    assert out.min() <= 62 and 228 <= out.max() <= 235
+    assert stretch_contrast(np.full((10, 10, 3), 128, np.uint8)).shape == (10, 10, 3)      # flat image: no division by 0
 
 
 def test_report_of_an_empty_image():

@@ -1,8 +1,8 @@
 """The whole system: one blood smear image in, one result dictionary out (H5).
 
   quality check        focus + brightness                          src/quality.py          classical
-  detection, counting  YOLO11n: WBC / RBC / platelet               (trained on TXL-PBC)    deep learning
-   |- each WBC box     crop -> Reinhard -> EfficientNet-B0         src/wbc.py              both
+  detection, counting  YOLO11s: WBC / RBC / platelet               (trained on TXL-PBC)    deep learning
+   |- each WBC box     crop -> Reinhard -> DenseNet-121            src/wbc.py              both
    |- all RBC boxes    Otsu + guided watershed -> measurements     src/rbc_segmentation.py classical
    |                   -> Random Forest + ResNet-18 (hybrid)                               both
    '- platelets        counted only
@@ -28,15 +28,20 @@ from torchvision.models import resnet18
 from ultralytics import YOLO
 
 from src import wbc as wbc_mod
-from src.config import DATA_ROOT, OUTPUTS, PROCESSED, TABLES
+from src.config import DATA_ROOT, PROCESSED, TABLES
 from src.datasets import CHULA_CLASSES, DET_CLASSES
-from src.detection import counted_rbc
+from src.detection import counted_platelets, counted_rbc
+from src.preprocessing import stretch_contrast
 from src.quality import check_quality, focus_score, brightness
 from src.rbc_segmentation import measure_cells, segment_rbc_guided
 
 MODELS = DATA_ROOT / "models"
-DETECTOR = "txl_ham"       # raw images: in H2 pre-processing did not improve mAP (0.992 vs 0.989)
-WBC_MODEL = "efficientnet_b0"  # best mean macro F1 on the two foreign test sets (with Reinhard), and small
+# YOLO11s on TXL-PBC, images with platelets shown 3 times (notebook 03). Chosen with its confidence
+# threshold on the validation split by the lowest count error (scripts/32).
+DETECTOR, DETECTOR_CONF = "plt_s", 0.40
+# Trained with random stain colours (notebook 02). Best on the foreign sets PBC and, as an independent check,
+# KU-Optofil (scripts/31); a little worse than the first EfficientNet-B0 on Raabin Test-B (other camera).
+WBC_MODEL = "densenet121_renkart"
 
 MIN_DET_PX = 100           # RBC size at the network input; the training images have 100-160 px
 MAX_IMGSZ = 1280           # limit for the second detector pass (CPU time)
@@ -45,7 +50,7 @@ WBC_CONTEXT = 2.13         # fallback without a red cell to measure: crop width 
 WBC_MIN_PROB = 0.60        # below this the subtype is reported as "uncertain"
 RBC_BOX_PX = 48            # median RBC box on Chula, the scale the RBC classifiers were trained at
 RBC_DIAMETER_PX = 38       # median diameter of the segmented cell at that scale
-CROP_WIN, CROP_OUT = 96, 64  # same window as scripts/12_rbc_crops.py
+CROP_WIN, CROP_OUT = 80, 80  # no down-scaling: the cell keeps its 48 px, fine edges (burr) stay visible
 MIN_BOX_IOU = 0.75         # segment and detector box must agree, otherwise the outline is not trusted
 
 
@@ -122,10 +127,9 @@ class SmearAnalyzer:
 
     def __init__(self, load_rbc=True):
         self.yolo = YOLO(str(MODELS / "yolo_hafta3" / f"{DETECTOR}.pt"))
-        thr = pd.read_csv(OUTPUTS / "yolo_hafta3" / "tables" / "det_thresholds.csv", index_col="model")
-        self.conf = float(thr.loc[DETECTOR, "conf_threshold"])       # chosen on the validation split
+        self.conf = DETECTOR_CONF
 
-        self.wbc = wbc_mod.build_model(WBC_MODEL, pretrained=False)
+        self.wbc = wbc_mod.build_model(WBC_MODEL.split("_ren")[0], pretrained=False)
         self.wbc.load_state_dict(torch.load(MODELS / "lokosit_h3" / f"{WBC_MODEL}.pt", map_location="cpu"))
         self.wbc.eval()
         self.colour = dict(np.load(PROCESSED / "wbc_224" / "colour_targets.npz"))
@@ -144,10 +148,14 @@ class SmearAnalyzer:
     # ------------------------------------------------------------------ steps
     def detect(self, rgb):
         """DataFrame: cls (WBC / RBC / Platelets), conf, x1, y1, x2, y2, counted.
-        counted = False: thin slice of an RBC at the image edge (src/detection.py). It stays in the
+        Over-bright images (quality check) get a contrast stretch first: their cells are too pale for the
+        detector. Only the detector sees the stretched image, all measurements use the original.
+        counted = False: thin slice of an RBC or platelet at the image edge (src/detection.py). It stays in the
         table because the segmentation needs it to separate the neighbouring cells."""
+        im = stretch_contrast(rgb) if brightness(rgb) > self.quality_thr[2] else rgb
+
         def run(imgsz):
-            r = self.yolo.predict(rgb[:, :, ::-1], conf=self.conf, imgsz=imgsz, device="cpu",
+            r = self.yolo.predict(im[:, :, ::-1], conf=self.conf, imgsz=imgsz, device="cpu",
                                   max_det=1000, verbose=False)[0].boxes
             d = pd.DataFrame(r.xyxy.numpy(), columns=["x1", "y1", "x2", "y2"])
             d.insert(0, "conf", r.conf.numpy())
@@ -163,6 +171,8 @@ class SmearAnalyzer:
         det["counted"] = True
         is_rbc = det.cls == "RBC"
         det.loc[is_rbc, "counted"] = counted_rbc(det.loc[is_rbc, ["x1", "y1", "x2", "y2"]].to_numpy(), rgb.shape)
+        is_plt = det.cls == "Platelets"
+        det.loc[is_plt, "counted"] = counted_platelets(det.loc[is_plt, ["x1", "y1", "x2", "y2"]].to_numpy(), rgb.shape)
         return det
 
     @torch.no_grad()

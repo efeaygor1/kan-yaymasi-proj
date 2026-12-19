@@ -79,3 +79,11 @@ def preprocess(rgb, target_mean=None, target_std=None, use_clahe=True, use_media
     if use_median:
         out = median_denoise(out)
     return out
+
+
+def stretch_contrast(rgb, low=60, high=230):
+    """Linear contrast stretch of each channel: the 0.5th percentile goes to `low`, the 99.5th to `high`
+    (percentiles instead of min/max, so a few extreme pixels do not decide)."""
+    a, b = np.percentile(rgb, [0.5, 99.5], axis=(0, 1))
+    out = (rgb - a) / np.maximum(b - a, 1) * (high - low) + low
+    return np.clip(out, 0, 255).astype(np.uint8)
